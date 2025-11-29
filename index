@@ -1,0 +1,2405 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+ <head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>نظام التقويم المدرسي</title>
+  <script src="/_sdk/element_sdk.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/PapaParse/5.4.1/papaparse.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+  <style>
+    :root {
+      --bg: #f6f8fb;
+      --card: #ffffff;
+      --soft: #f0f4f8;
+      --text: #233042;
+      --muted: #6b7a90;
+      --brand: #7cc4ad;
+      --brand-2: #9cc6e0;
+      --accent: #b7c3d0;
+      --danger: #f28b82;
+      --ring: rgba(124, 196, 173, 0.35);
+    }
+
+    body {
+      box-sizing: border-box;
+    }
+    
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    html, body {
+      height: 100%;
+    }
+
+    @import url('https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700&display=swap');
+
+    body {
+      font-family: "Tajawal", "Segoe UI", Tahoma, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100%;
+      padding: 16px;
+      direction: rtl;
+      width: 100%;
+      line-height: 1.6;
+    }
+
+    .container {
+      max-width: 1400px;
+      margin: 0 auto;
+      width: 100%;
+    }
+
+    .app-header {
+      text-align: center;
+      margin-bottom: 1.5rem;
+      padding: 1rem;
+      background: linear-gradient(90deg, var(--brand), var(--brand-2));
+      border-radius: 16px;
+      box-shadow: 0 2px 18px rgba(0, 0, 0, 0.06);
+    }
+
+    .app-header h1 {
+      font-size: 1.5rem;
+      color: #0d2a1f;
+      margin-bottom: 0.5rem;
+    }
+
+    .app-header .muted {
+      margin: 0;
+      color: #204a3e;
+      font-size: 0.9rem;
+    }
+
+    .muted {
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    .card {
+      background: var(--card);
+      padding: 16px;
+      border-radius: 16px;
+      box-shadow: 0 8px 24px rgba(35, 48, 66, 0.05);
+      margin-bottom: 16px;
+      width: 100%;
+      border: 1px solid #e8edf3;
+    }
+
+    .card-soft {
+      background: var(--soft);
+      border: 1px dashed #d9e2ec;
+      border-radius: 14px;
+      padding: 12px;
+    }
+
+    .section-title {
+      font-size: 18px;
+      color: var(--text);
+      margin: 0 0 10px;
+      padding-bottom: 0.5rem;
+      border-bottom: 2px solid var(--brand);
+    }
+
+    .menu {
+      list-style: none;
+      display: grid;
+      gap: 8px;
+      margin: 0;
+      padding: 0;
+    }
+
+    .menu-btn {
+      width: 100%;
+      padding: 12px 14px;
+      font-size: 1rem;
+      background: #fff;
+      color: var(--text);
+      border: 1px solid #dde5ee;
+      border-radius: 12px;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      font-weight: 700;
+      text-align: right;
+    }
+
+    .menu-btn:hover {
+      border-color: var(--brand);
+      transform: translateY(-1px);
+    }
+
+    .menu-btn:active {
+      transform: translateY(0);
+    }
+
+    .login-card {
+      background: var(--soft);
+      padding: 12px;
+      border-radius: 12px;
+      margin-top: 12px;
+      border: 1px dashed #d9e2ec;
+    }
+
+    .login-card h3 {
+      color: var(--brand);
+      margin-bottom: 1rem;
+      font-size: 1.1rem;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    .row {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 10px;
+      align-items: center;
+    }
+
+    .wrap {
+      flex-wrap: wrap;
+    }
+
+    .end {
+      justify-content: flex-end;
+    }
+
+    .row label {
+      font-size: 14px;
+      color: var(--muted);
+      min-width: 120px;
+    }
+
+    input, select {
+      flex: 1;
+      padding: 10px 12px;
+      border: 1px solid #dfe7f1;
+      border-radius: 10px;
+      font-size: 1rem;
+      background: #fff;
+      color: var(--text);
+      outline: none;
+      min-width: 200px;
+    }
+
+    input:focus, select:focus {
+      box-shadow: 0 0 0 3px var(--ring);
+      border-color: var(--brand);
+    }
+
+    button {
+      padding: 10px 12px;
+      font-size: 1rem;
+      background: linear-gradient(90deg, var(--brand), var(--brand-2));
+      color: #0f2b21;
+      border: none;
+      border-radius: 10px;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      font-weight: 700;
+      letter-spacing: 0.2px;
+    }
+
+    button:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 4px 12px rgba(124, 196, 173, 0.3);
+    }
+
+    button:disabled {
+      background: #cbd5e0;
+      cursor: not-allowed;
+      transform: none;
+      opacity: 0.6;
+    }
+
+    button.ghost {
+      background: #fff;
+      color: var(--text);
+      border: 1px dashed #d9e2ec;
+    }
+
+    button.ghost:hover {
+      background: var(--soft);
+      border-color: var(--brand);
+    }
+
+    button.danger {
+      background: linear-gradient(90deg, var(--danger), #f7b0aa);
+      color: #4b0e0c;
+    }
+
+    .hint {
+      margin-top: 0.75rem;
+      font-size: 12px;
+      color: #2a6b56;
+      font-style: italic;
+    }
+
+    /* Modal Styles */
+    .modal-overlay {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: rgba(0, 0, 0, 0.6);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 9999;
+      padding: 20px;
+    }
+
+    .modal-overlay.active {
+      display: flex;
+    }
+
+    .modal-content {
+      background: white;
+      border-radius: 16px;
+      padding: 24px;
+      max-width: 600px;
+      width: 100%;
+      max-height: 80%;
+      overflow-y: auto;
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+    }
+
+    .modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 20px;
+      padding-bottom: 15px;
+      border-bottom: 2px solid var(--brand);
+    }
+
+    .modal-header h3 {
+      color: var(--brand);
+      font-size: 1.3rem;
+      margin: 0;
+    }
+
+    .modal-close {
+      background: #f0f4f8;
+      color: var(--text);
+      border: none;
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      font-size: 1.2rem;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0;
+    }
+
+    .modal-close:hover {
+      background: var(--danger);
+      color: white;
+    }
+
+    .modal-body {
+      margin-bottom: 20px;
+    }
+
+    .modal-footer {
+      display: flex;
+      gap: 10px;
+      justify-content: flex-end;
+    }
+
+    @media (max-width: 768px) {
+      body {
+        padding: 8px;
+      }
+      
+      .app-header h1 {
+        font-size: 1.25rem;
+      }
+      
+      .card {
+        padding: 12px;
+      }
+      
+      .row {
+        flex-direction: column;
+        align-items: stretch;
+      }
+      
+      .row label {
+        min-width: auto;
+      }
+    }
+  </style>
+  <style>@view-transition { navigation: auto; }</style>
+  <script src="/_sdk/data_sdk.js" type="text/javascript"></script>
+  <script src="https://cdn.tailwindcss.com" type="text/javascript"></script>
+ </head>
+ <body>
+  <main class="container">
+   <section id="loginMenu" class="card">
+    <div class="app-header">
+     <h1>لوحة متابعة التقويم الذاتية</h1>
+     <p class="muted">متابعة لأداء الطالبة في مادة تقنية رقمية لعام 1447 هـ</p>
+    </div>
+    <h2 class="section-title">اختاري الواجهة</h2>
+    <ul class="menu">
+     <li><button class="menu-btn" id="showTeacher">🏫 دخول المعلمة</button></li>
+     <li><button class="menu-btn" id="showStudent">👧 دخول الطالبة</button></li>
+     <li><button class="menu-btn" id="showParent">👨‍👩‍👧 دخول وليّ الأمر</button></li>
+    </ul>
+    <div id="teacherLogin" class="login-card hidden">
+     <h3>دخول المعلمة</h3>
+     <div class="row"><label for="teacherCode">الرقم السري</label> <input id="teacherCode" type="password" inputmode="numeric" placeholder="****">
+     </div>
+     <div class="row"><button id="teacherEnter">دخول</button> <button class="ghost" id="closeTeacher">إغلاق</button>
+     </div>
+     <p class="hint"> </p>
+    </div>
+    <div id="studentLogin" class="login-card hidden">
+     <h3>دخول الطالبة</h3>
+     <div class="row"><label for="studentNameInput">الاسم</label> <input id="studentNameInput" type="text" placeholder="مثال: سارة محمد">
+     </div>
+     <div class="row"><button id="studentEnter">عرض تقريري</button> <button class="ghost" id="closeStudent">إغلاق</button>
+     </div>
+    </div>
+    <div id="parentLogin" class="login-card hidden">
+     <h3>دخول وليّ الأمر</h3>
+     <div class="row"><label for="parentNameInput">اسم الطالبة</label> <input id="parentNameInput" type="text" placeholder="مثال: سارة محمد">
+     </div>
+     <div class="row"><button id="parentEnter">عرض تقرير وليّ الأمر</button> <button class="ghost" id="closeParent">إغلاق</button>
+     </div>
+    </div>
+    <div class="card-soft" style="margin-top: 1.5rem; background: linear-gradient(135deg, #fef5e7, #fef9e7); border: 2px solid #f9e79f; border-radius: 16px; box-shadow: 0 4px 15px rgba(249, 231, 159, 0.2);">
+     <h3 style="color: #d68910; font-size: 1.1rem; margin-bottom: 1rem; display: flex; align-items: center; gap: 0.5rem;"><span style="font-size: 1.5rem;">🏆</span> <span>الأسر الأكثر تفاعلاً</span></h3>
+     <div id="topFamiliesContainer" style="display: flex; gap: 1rem; flex-wrap: wrap; justify-content: center; align-items: center; min-height: 80px;">
+      <p style="color: #7a8fa8; font-style: italic; font-size: 0.9rem;">لا توجد تفاعلات بعد</p>
+     </div>
+    </div>
+    <div class="card-soft" style="margin-top: 1.5rem; background: linear-gradient(135deg, #e8f5e9, #f1f8e9); border: 2px solid #81c784; border-radius: 16px; box-shadow: 0 4px 15px rgba(129, 199, 132, 0.2);">
+     <h3 style="color: #2e7d32; font-size: 1.1rem; margin-bottom: 1rem; display: flex; align-items: center; gap: 0.5rem;"><span style="font-size: 1.5rem;">⭐</span> <span>الطالبات الأكثر تميزاً</span></h3>
+     <div id="topStudentsContainer" style="display: flex; gap: 1rem; flex-wrap: wrap; justify-content: center; align-items: stretch; min-height: 120px;">
+      <p style="color: #7a8fa8; font-style: italic; font-size: 0.9rem;">لا توجد بيانات بعد</p>
+     </div>
+    </div>
+   </section>
+   <section id="teacherPanel" class="card hidden">
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem; flex-wrap: wrap; gap: 10px;">
+     <h2 class="section-title">واجهة المعلمة</h2><button id="backToMenu1">🏠 عودة للقائمة</button>
+    </div>
+    <div style="display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 1rem;"><button id="addStudentBtn">➕ إضافة طالبة</button> <button class="ghost" id="demoBtn">📊 بيانات تجريبية</button> <button class="ghost" id="importCSV">📂 استيراد CSV</button> <button class="ghost" id="importExcel">📥 استيراد اكسل</button> <button class="ghost" id="importPlansExcel"> استيراد خطط اكسل</button> <button class="ghost" id="exportExcel">💾 تصدير Excel</button> <button class="ghost" id="clearBtn">🗑️ مسح الكل</button> <button id="saveDataBtn">💾 حفظ البيانات</button>
+    </div><input type="file" id="csvFileInput" accept=".csv" style="display: none;"> <input type="file" id="excelFileInput" accept=".xlsx,.xls" style="display: none;"> <input type="file" id="plansExcelFileInput" accept=".xlsx,.xls" style="display: none;">
+    <div class="card-soft" style="margin-bottom: 1rem;">
+     <h4 style="margin-bottom: 1rem; color: var(--brand); font-size: 1.1rem; display: flex; align-items: center; gap: 0.5rem;"><span style="font-size: 1.3rem;">📊</span> <span>إحصائيات وخطط</span></h4>
+     <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; margin-bottom: 1rem;">
+      <div style="padding: 10px 12px; background: white; border-radius: 8px; box-shadow: 0 2px 6px rgba(0,0,0,0.05);">
+       <p style="font-size: 0.75rem; color: var(--muted); margin-bottom: 0.25rem;">إجمالي الطالبات</p><strong id="countStudents" style="font-size: 1.25rem; color: var(--brand);">0</strong>
+      </div>
+      <div style="padding: 10px 12px; background: white; border-radius: 8px; box-shadow: 0 2px 6px rgba(0,0,0,0.05);">
+       <p style="font-size: 0.75rem; color: var(--muted); margin-bottom: 0.25rem;">معدل الفصل</p><strong id="classAvg" style="font-size: 1.25rem; color: var(--brand);">0</strong>
+      </div>
+      <div style="padding: 10px 12px; background: white; border-radius: 8px; box-shadow: 0 2px 6px rgba(0,0,0,0.05);">
+       <p style="font-size: 0.75rem; color: var(--muted); margin-bottom: 0.25rem;">نسبة الحضور</p><strong id="attendanceRate" style="font-size: 1.25rem; color: #2e7d32;">0%</strong>
+      </div>
+      <div style="padding: 10px 12px; background: white; border-radius: 8px; box-shadow: 0 2px 6px rgba(0,0,0,0.05);">
+       <p style="font-size: 0.75rem; color: var(--muted); margin-bottom: 0.25rem;">خطط متأخرة 🔴</p><strong id="overduePlans" style="font-size: 1.25rem; color: #d32f2f;">0</strong>
+      </div>
+      <div style="padding: 10px 12px; background: white; border-radius: 8px; box-shadow: 0 2px 6px rgba(0,0,0,0.05);">
+       <p style="font-size: 0.75rem; color: var(--muted); margin-bottom: 0.25rem;">مستحقة قريبًا (&lt;3أيام) 🟡</p><strong id="dueSoonPlans" style="font-size: 1.25rem; color: #f57c00;">0</strong>
+      </div>
+      <div style="padding: 10px 12px; background: white; border-radius: 8px; box-shadow: 0 2px 6px rgba(0,0,0,0.05);">
+       <p style="font-size: 0.75rem; color: var(--muted); margin-bottom: 0.25rem;">مستحقة اليوم 🔵</p><strong id="dueTodayPlans" style="font-size: 1.25rem; color: #1976d2;">0</strong>
+      </div>
+     </div>
+     <div style="text-align: center;"><button class="ghost" id="clearFilter" style="font-size: 0.9rem; padding: 8px 14px;">↺ إلغاء الفلتر</button>
+     </div>
+    </div>
+    <div style="overflow: auto; border-radius: 12px; border: 1px solid #e8edf3;">
+     <table id="gradesTable" style="width: 100%; border-collapse: separate; border-spacing: 0; font-size: 13px;">
+      <thead>
+       <tr style="background: #f5f9fc;">
+        <th style="padding: 10px 6px; text-align: center; border-bottom: 2px solid var(--brand); min-width: 120px;">الاسم</th>
+        <th style="padding: 10px 6px; text-align: center; border-bottom: 2px solid var(--brand);">الفصل</th>
+        <th style="padding: 10px 6px; text-align: center; border-bottom: 2px solid var(--brand);">الاختبارات<br><small>(20)</small></th>
+        <th style="padding: 10px 6px; text-align: center; border-bottom: 2px solid var(--brand);">العملي<br><small>(30)</small></th>
+        <th style="padding: 10px 6px; text-align: center; border-bottom: 2px solid var(--brand);">الواجبات<br><small>(30)</small></th>
+        <th style="padding: 10px 6px; text-align: center; border-bottom: 2px solid var(--brand);">المناقشات<br><small>(20)</small></th>
+        <th style="padding: 10px 6px; text-align: center; border-bottom: 2px solid var(--brand); min-width: 150px;">التعاون<br><small>(مجموعة)</small></th>
+        <th style="padding: 10px 6px; text-align: center; border-bottom: 2px solid var(--brand); min-width: 180px;">نقاط<br>
+         التميز</th>
+        <th style="padding: 10px 6px; text-align: center; border-bottom: 2px solid var(--brand); min-width: 180px;">نقاط<br>
+         القوة</th>
+        <th style="padding: 10px 6px; text-align: center; border-bottom: 2px solid var(--brand); min-width: 180px;">نقاط<br>
+         الضعف</th>
+        <th style="padding: 10px 6px; text-align: center; border-bottom: 2px solid var(--brand);">المجموع<br><small>(100)</small></th>
+        <th style="padding: 10px 6px; text-align: center; border-bottom: 2px solid var(--brand); min-width: 200px;">خطة رفع<br>
+         المستوى</th>
+        <th style="padding: 10px 6px; text-align: center; border-bottom: 2px solid var(--brand); min-width: 150px;">حالة<br>
+         الطالبة</th>
+        <th style="padding: 10px 6px; text-align: center; border-bottom: 2px solid var(--brand); min-width: 150px;">تواصل<br>
+         ولي الأمر</th>
+        <th style="padding: 10px 6px; text-align: center; border-bottom: 2px solid var(--brand);">الحضور<br><small>(أيام)</small></th>
+        <th style="padding: 10px 6px; text-align: center; border-bottom: 2px solid var(--brand);">حذف</th>
+       </tr>
+      </thead>
+      <tbody id="gradesTableBody">
+       <tr>
+        <td colspan="16" style="text-align: center; padding: 3rem 1rem; color: var(--muted);">
+         <div style="font-size: 3rem;">
+          📚
+         </div><p>لا توجد طالبات بعد</p></td>
+       </tr>
+      </tbody>
+     </table>
+    </div>
+    <div style="margin-top: 16px; text-align: center; display: flex; gap: 10px; justify-content: center; flex-wrap: wrap;"><button id="saveAfterTableBtn">💾 حفظ التعديلات</button> <button class="ghost" id="printSummary">🖨️ طباعة مختصرة</button>
+    </div>
+   </section>
+   <section id="studentPanel" class="card hidden">
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem; flex-wrap: wrap; gap: 10px;">
+     <h2 class="section-title">لوحة الطالبة</h2><button id="backToMenu2" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; box-shadow: 0 4px 15px rgba(102, 126, 234, 0.4);">🏠 عودة للقائمة</button>
+    </div>
+    <div id="studentReport">
+     <div style="text-align: center; margin-bottom: 2rem;">
+      <h3 style="font-size: 1.5rem; color: var(--brand);">مرحبًا <span id="sName">الطالبة</span></h3>
+      <p style="color: var(--muted);">الفصل: <span id="sClass">—</span></p>
+     </div>
+     <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1rem; margin: 1rem 0;">
+      <div style="background: linear-gradient(90deg, var(--brand), var(--brand-2)); color: #0d2a1f; padding: 1.5rem; border-radius: 12px; text-align: center; box-shadow: 0 4px 12px rgba(124, 196, 173, 0.2);">
+       <h4 style="font-size: 0.9rem; margin-bottom: 0.5rem; opacity: 0.9;">المجموع الكلي</h4>
+       <div style="font-size: 2rem; font-weight: bold;">
+        <span id="sTotal">0</span>/100
+       </div>
+      </div>
+      <div style="background: linear-gradient(90deg, var(--brand), var(--brand-2)); color: #0d2a1f; padding: 1.5rem; border-radius: 12px; text-align: center; box-shadow: 0 4px 12px rgba(124, 196, 173, 0.2);">
+       <h4 style="font-size: 0.9rem; margin-bottom: 0.5rem; opacity: 0.9;">نسبة الإنجاز</h4>
+       <div style="height: 20px; border-radius: 999px; background: #e8edf3; overflow: hidden; margin-top: 1rem;"><span id="sProgress" style="display: block; height: 100%; background: linear-gradient(90deg, #48bb78, #38a169); transition: width 0.3s ease; width: 0%;"></span>
+       </div>
+      </div>
+     </div>
+     <div class="card-soft" style="margin-top: 1rem;">
+      <h4 style="margin-bottom: 1rem; color: var(--brand);">أدائي التفصيلي</h4>
+      <div id="sDetails">
+       <p style="color: var(--muted); text-align: center;">لا توجد بيانات متاحة</p>
+      </div>
+     </div>
+     <div class="card-soft" style="margin-top: 1rem; background: linear-gradient(135deg, #f3e5f5, #fce4ec); border: 2px solid #ce93d8;">
+      <h4 style="color: #8e24aa; margin-bottom: 1rem; display: flex; align-items: center; gap: 0.5rem;"><span style="font-size: 1.3rem;">📝</span> <span>تقييم المعلمة</span></h4>
+      <div id="sEvaluation" style="display: grid; gap: 1rem;">
+       <div style="background: white; padding: 1rem; border-radius: 10px; border-right: 4px solid #66bb6a;">
+        <p style="font-weight: 700; color: #2e7d32; margin-bottom: 0.5rem; display: flex; align-items: center; gap: 0.5rem;"><span style="font-size: 1.2rem;">✨</span> <span>نقاط التميز</span></p>
+        <p id="sExcellence" style="color: var(--text); line-height: 1.6; font-size: 0.95rem;">—</p>
+       </div>
+       <div style="background: white; padding: 1rem; border-radius: 10px; border-right: 4px solid #42a5f5;">
+        <p style="font-weight: 700; color: #1565c0; margin-bottom: 0.5rem; display: flex; align-items: center; gap: 0.5rem;"><span style="font-size: 1.2rem;">💪</span> <span>نقاط القوة</span></p>
+        <p id="sStrengths" style="color: var(--text); line-height: 1.6; font-size: 0.95rem;">—</p>
+       </div>
+       <div style="background: white; padding: 1rem; border-radius: 10px; border-right: 4px solid #ff7043;">
+        <p style="font-weight: 700; color: #d84315; margin-bottom: 0.5rem; display: flex; align-items: center; gap: 0.5rem;"><span style="font-size: 1.2rem;">📋</span> <span>نقاط الضعف</span></p>
+        <p id="sWeaknesses" style="color: var(--text); line-height: 1.6; font-size: 0.95rem;">—</p>
+       </div>
+       <div style="background: white; padding: 1rem; border-radius: 10px; border-right: 4px solid #9c27b0;">
+        <p style="font-weight: 700; color: #6a1b9a; margin-bottom: 0.5rem; display: flex; align-items: center; gap: 0.5rem;"><span style="font-size: 1.2rem;">🎯</span> <span>الخطة العلاجية</span></p>
+        <p id="sImprovementPlan" style="color: var(--text); line-height: 1.6; font-size: 0.95rem;">—</p>
+       </div>
+      </div>
+     </div>
+     <div class="card-soft" style="margin-top: 1rem; background: linear-gradient(135deg, #e3f2fd, #e8eaf6); border: 2px solid #64b5f6;">
+      <h4 style="color: #1565c0; margin-bottom: 1rem; display: flex; align-items: center; gap: 0.5rem;"><span style="font-size: 1.3rem;">📊</span> <span>الرسم البياني لأدائي</span></h4>
+      <div style="position: relative; background: white; padding: 1.5rem; border-radius: 12px; box-shadow: 0 2px 8px rgba(0,0,0,0.05);">
+       <canvas id="studentChart" style="max-height: 300px;"></canvas>
+       <div id="needsSupportWarning" style="display: none; margin-top: 1rem; padding: 12px; background: #fff3e0; border: 2px solid #ff9800; border-radius: 8px; text-align: center;">
+        <p style="color: #e65100; font-weight: 700; font-size: 0.95rem; margin: 0;">⚠️ يوجد مجال يحتاج إلى دعم</p>
+       </div>
+      </div>
+     </div>
+     <div class="card-soft" style="margin-top: 1rem; background: #fef5e7;">
+      <h4 style="color: #d68910; margin-bottom: 0.5rem;">💡 نصيحة للتطوير</h4>
+      <p id="sTip" style="font-size: 0.95rem; color: var(--text);">استمري في بذل الجهد وستحققين نتائج رائعة! 🌟</p>
+     </div>
+     <div class="card-soft" style="margin-top: 1rem; background: linear-gradient(135deg, #dcf8e8, #e8f5e9); border: 2px solid #25D366;">
+      <h4 style="color: #128C7E; margin-bottom: 1rem; display: flex; align-items: center; gap: 0.5rem;"><span style="font-size: 1.3rem;">📝</span> <span>بصفتك طالبة شاركي معلمتك</span></h4>
+      <div style="margin-bottom: 1.25rem;"><label style="display: block; margin-bottom: 0.5rem; font-weight: 600; color: #2e7d32; font-size: 0.95rem;">✨ صفة أتحلى بها</label>
+       <p style="font-size: 0.85rem; color: #5a8165; margin-bottom: 0.5rem; font-style: italic;">مثال: خجولة، جريئة، متسرعة، انفعالية...</p><select id="studentTrait" style="width: 100%; padding: 10px; border: 1px solid #81c784; border-radius: 10px; background: white; color: #2e7d32;"> <option value="">اختر صفة...</option> <option value="خجولة">خجولة</option> <option value="جريئة">جريئة</option> <option value="متسرعة">متسرعة</option> <option value="انفعالية">انفعالية</option> <option value="هادئة">هادئة</option> <option value="اجتماعية">اجتماعية</option> <option value="منظمة">منظمة</option> <option value="مبدعة">مبدعة</option> </select>
+      </div>
+      <div style="margin-bottom: 1rem;"><label style="display: block; margin-bottom: 0.5rem; font-weight: 600; color: #2e7d32; font-size: 0.95rem;">🎯 مهارة أتميز بها</label>
+       <p style="font-size: 0.85rem; color: #5a8165; margin-bottom: 0.5rem; font-style: italic;">مثال: الرسم، التصميم، حل المشكلات...</p><input type="text" id="studentSkill" placeholder="أدخل المهارة أنا..." style="width: 100%; padding: 10px; border: 1px solid #81c784; border-radius: 10px; background: white; color: #2e7d32;">
+      </div>
+     </div>
+     <div class="card-soft" style="margin-top: 1rem; background: linear-gradient(135deg, #fff3e0, #ffe0b2); border: 2px solid #ffb74d;">
+      <h4 style="color: #f57c00; margin-bottom: 1rem; display: flex; align-items: center; gap: 0.5rem;"><span style="font-size: 1.3rem;">🎓</span> <span>استراتيجية التعلم المفضلة</span></h4>
+      <div style="background: white; padding: 1rem; border-radius: 10px; margin-bottom: 1.25rem; border-right: 4px solid #ff9800;">
+       <p style="font-size: 0.9rem; line-height: 1.7; color: #424242;">في مادة التقنية الرقمية أحرص على تنمية مهاراتك التفكير الناقد والإبداعي وحل المشكلات من خلال توظييفها في أنشطة تعليمية تعاونية، فردية، رقمية.</p>
+      </div>
+      <div style="margin-bottom: 1.25rem;"><label style="display: block; margin-bottom: 0.5rem; font-weight: 600; color: #e65100; font-size: 0.95rem;">🎓 هل هناك طريقة معينة (استراتيجية تعليمية محددة) تفهمين من خلالها الدرس؟ إن وجدت شاركينا</label>
+       <p style="font-size: 0.85rem; color: #8a6d3b; margin-bottom: 0.5rem; font-style: italic;">مثال: التعلم بالمشاريع، التعلم التعاوني، التعلم الذاتي...</p><input type="text" id="learningStrategy" placeholder="أدخل الاستراتيجية المفضلة..." style="width: 100%; padding: 10px; border: 1px solid #ffb74d; border-radius: 10px; background: white; color: #e65100;">
+      </div>
+      <div style="margin-bottom: 1rem;"><label style="display: block; margin-bottom: 0.5rem; font-weight: 600; color: #e65100; font-size: 0.95rem;"> تم استعراض الخطة العلاجية والإثرائية التي نفذتها المعلمة لك وظهرت النتائج، هل هناك طريقة أخرى ترغبين في إضافتها إذا كانت لك جوانب ضعف ناقشيها معلمتك معك مسبقاً؟</label> <select id="hasAdditionalMethod" style="width: 100%; padding: 10px; border: 1px solid #ffb74d; border-radius: 10px; background: white; color: #e65100;"> <option value="">اختاري إجابة...</option> <option value="لا">لا، لا يوجد (أكتفي بطريقة المعلمة)</option> <option value="نعم">نعم يوجد</option> </select>
+      </div>
+      <div id="additionalMethodContainer" style="margin-bottom: 1rem; display: none;"><label style="display: block; margin-bottom: 0.5rem; font-weight: 600; color: #e65100; font-size: 0.95rem;">✍️ اكتبي الطريقة الإضافية التي ترغبين فيها</label> <textarea id="additionalMethod" placeholder="شاركينا أفكارك..." style="width: 100%; min-height: 80px; padding: 10px; border: 1px solid #ffb74d; border-radius: 10px; background: white; color: #e65100; resize: vertical;"></textarea>
+      </div>
+     </div>
+     <div class="card-soft" style="margin-top: 1rem; background: linear-gradient(135deg, #e1f5fe, #e8eaf6); border: 2px solid #64b5f6;">
+      <h4 style="color: #1976d2; margin-bottom: 1rem; display: flex; align-items: center; gap: 0.5rem;"><span style="font-size: 1.3rem;">📊</span> <span>استبيان سريع</span></h4>
+      <div style="margin-bottom: 1.25rem;"><label style="display: block; margin-bottom: 0.5rem; font-weight: 600; color: #0d47a1; font-size: 0.95rem;">❓ أنا أقوم دائماً بإخبار ولي/ـة أمري بتحصيلي الدراسي في مادة التقنية الرقمية</label> <select id="informParent" style="width: 100%; padding: 10px; border: 1px solid #64b5f6; border-radius: 10px; background: white; color: #1976d2;"> <option value="">اخاري إجابة...</option> <option value="دائماً">دائماً ✅</option> <option value="غالباً">غالباً 👍</option> <option value="أحياناً">أحياناً 🤔</option> <option value="نادراً">نادراً 😐</option> <option value="أبداً">أبداً ❌</option> </select>
+      </div>
+      <div style="margin-bottom: 1.25rem;"><label style="display: block; margin-bottom: 0.5rem; font-weight: 600; color: #0d47a1; font-size: 0.95rem;">⭐ ما مدى رضاك عن آلية المتابعة هذه؟</label> <select id="satisfactionLevel" style="width: 100%; padding: 10px; border: 1px solid #64b5f6; border-radius: 10px; background: white; color: #1976d2;"> <option value="">اختاري إجابة...</option> <option value="راضية جداً">راضية جداً ⭐⭐⭐⭐⭐</option> <option value="راضية">راضية ⭐⭐⭐⭐</option> <option value="محايدة">محايدة ⭐⭐⭐</option> <option value="غير راضية">غير راضية ⭐⭐</option> <option value="غير راضية تماماً">غير راضية تماماً ⭐</option> </select>
+      </div><button id="submitSurvey" style="width: 100%; background: linear-gradient(90deg, #2196f3, #1976d2); color: white; padding: 12px; border-radius: 10px; font-weight: 700; font-size: 1rem;"> 📩 إرسال الاستبيان </button>
+     </div>
+     <div style="margin-top: 2rem; text-align: center; display: flex; gap: 10px; justify-content: center; flex-wrap: wrap;"><button onclick="contactTeacherWhatsApp()" style="background: linear-gradient(90deg, #25D366, #128C7E); color: white; padding: 12px 20px; border-radius: 10px; font-weight: 700; font-size: 1rem; display: flex; align-items: center; gap: 0.5rem; justify-content: center; border: none; cursor: pointer; box-shadow: 0 4px 12px rgba(37, 211, 102, 0.3);"> <span style="font-size: 1.3rem;">📲</span> <span>تواصل مع المعلمة عبر واتساب</span> </button> <button class="ghost">🖨️ طباعة / حفظ PDF</button>
+     </div>
+    </div>
+   </section>
+   <section id="parentPanel" class="card hidden">
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem; flex-wrap: wrap; gap: 10px;">
+     <h2 class="section-title" style="background: linear-gradient(90deg, #7cc4ad, #9cc6e0); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; font-size: 1.5rem; padding: 0.5rem 0;">👨‍👩‍👧 لوحة وليّ الأمر</h2><button id="backToMenu3" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; box-shadow: 0 4px 15px rgba(102, 126, 234, 0.4);">🏠 عودة للقائمة</button>
+    </div>
+    <div id="parentReport">
+     <div style="text-align: center; margin-bottom: 2rem; background: linear-gradient(135deg, #667eea15, #764ba215); padding: 1.5rem; border-radius: 16px; border: 2px solid #e0e7ff;">
+      <h3 style="font-size: 1.75rem; background: linear-gradient(90deg, #667eea, #764ba2); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; font-weight: 700; margin-bottom: 1rem;">📋 تقرير ولي الأمر</h3>
+      <div style="display: inline-flex; gap: 1.5rem; background: white; padding: 1rem 2rem; border-radius: 12px; box-shadow: 0 4px 12px rgba(102, 126, 234, 0.15);">
+       <div style="text-align: center;">
+        <p style="color: #667eea; font-size: 0.85rem; margin-bottom: 0.25rem; font-weight: 600;">الطالبة</p>
+        <p style="color: #2d3748; font-size: 1.1rem; font-weight: 700;"><span id="pName">—</span></p>
+       </div>
+       <div style="width: 2px; background: linear-gradient(180deg, #667eea, #764ba2); opacity: 0.3;"></div>
+       <div style="text-align: center;">
+        <p style="color: #764ba2; font-size: 0.85rem; margin-bottom: 0.25rem; font-weight: 600;">الفصل</p>
+        <p style="color: #2d3748; font-size: 1.1rem; font-weight: 700;"><span id="pClass">—</span></p>
+       </div>
+      </div>
+     </div>
+     <div class="card-soft" style="margin-top: 1rem; background: linear-gradient(135deg, #fef5e7, #fef9e7); border: 2px solid #ffd89b; border-radius: 14px;">
+      <h4 style="margin-bottom: 1rem; color: #e67e22; font-size: 1.2rem; display: flex; align-items: center; gap: 0.5rem;"><span style="font-size: 1.5rem;">📊</span> ملخص الأداء</h4>
+      <div id="pSummary">
+       <p style="color: var(--muted); text-align: center;">لا توجد بيانات متاحة</p>
+      </div>
+     </div>
+     <div class="card-soft" style="margin-top: 1rem; background: linear-gradient(135deg, #e3f2fd, #e8eaf6); border: 2px solid #90caf9; border-radius: 16px; box-shadow: 0 4px 15px rgba(33, 150, 243, 0.1);">
+      <h4 style="margin-bottom: 1rem; color: #1976d2; font-size: 1.25rem; font-weight: 700; display: flex; align-items: center; gap: 0.5rem; background: white; padding: 0.75rem 1rem; border-radius: 10px; box-shadow: 0 2px 8px rgba(25, 118, 210, 0.15);"><span style="font-size: 1.5rem;">📝</span> <span>بصفتك ولي/ـة أمر الطالبة شارك/ـي معلمتها</span></h4>
+      <div style="margin-bottom: 1.25rem;"><label style="display: block; margin-bottom: 0.5rem; font-weight: 600; color: #3d5a7a; font-size: 0.95rem;">صفة تتحلى بها الطالبة</label>
+       <p style="font-size: 0.85rem; color: #7a8fa8; margin-bottom: 0.5rem; font-style: italic;">مثال: خجولة، جريئة، متسرعة، انفعالية...</p><select style="width: 100%; padding: 10px; border: 1px solid #d4dfe9; border-radius: 10px; background: white; color: #3d5a7a;"> <option value="">اختر صفة...</option> <option value="خجولة">خجولة</option> <option value="جريئة">جريئة</option> <option value="متسرعة">متسرعة</option> <option value="انفعالية">انفعالية</option> <option value="هادئة">هادئة</option> <option value="اجتماعية">اجتماعية</option> <option value="منظمة">منظمة</option> <option value="مبدعة">مبدعة</option> </select>
+      </div>
+      <div style="margin-bottom: 1rem;"><label style="display: block; margin-bottom: 0.5rem; font-weight: 600; color: #3d5a7a; font-size: 0.95rem;">مهارة تنفرد وتتميز بها</label>
+       <p style="font-size: 0.85rem; color: #7a8fa8; margin-bottom: 0.5rem; font-style: italic;">مثال: الرسم، التصميم، حل المشكلات...</p><input type="text" placeholder="أدخل المهارة هنا..." style="width: 100%; padding: 10px; border: 1px solid #d4dfe9; border-radius: 10px; background: white; color: #3d5a7a;">
+      </div>
+     </div>
+     <div class="card-soft" style="margin-top: 1rem; background: linear-gradient(135deg, #fff3e0, #ffe0b2); border: 2px solid #ffb74d;">
+      <h4 style="color: #f57c00; margin-bottom: 1rem; display: flex; align-items: center; gap: 0.5rem;"><span style="font-size: 1.3rem;">💡</span> <span>استراتيجية التعلم المفضلة</span></h4>
+      <div style="background: white; padding: 1rem; border-radius: 10px; margin-bottom: 1.25rem; border-right: 4px solid #ff9800;">
+       <p style="font-size: 0.9rem; line-height: 1.7; color: #424242;">في مادة التقنية الرقمية نحرص على تنمية مهارات التفكير الناقد والإبداعي وحل المشكلات من خلال توظيفها في أنشطة تعليمية تعاونية، فردية، رقمية.</p>
+      </div>
+      <div style="margin-bottom: 1.25rem;"><label style="display: block; margin-bottom: 0.5rem; font-weight: 600; color: #e65100; font-size: 0.95rem;">🎓 هل هناك طريقة معينة (استراتيجية تعليمية محددة) يفهم من خلالها ابنتكم الدرس؟ إن وجدت شاركونا</label>
+       <p style="font-size: 0.85rem; color: #8a6d3b; margin-bottom: 0.5rem; font-style: italic;">مثال: التعلم بالمشاريع، التعلم التعاوني، التعلم الذاتي...</p><input type="text" id="parentLearningStrategy" placeholder="أدخل الاستراتيجية المفضلة..." style="width: 100%; padding: 10px; border: 1px solid #ffb74d; border-radius: 10px; background: white; color: #e65100;">
+      </div>
+      <div style="margin-bottom: 1rem;"><label style="display: block; margin-bottom: 0.5rem; font-weight: 600; color: #e65100; font-size: 0.95rem;">📋 تم استعراض الخطة العلاجية والإثرائية التي نفذتها المعلمة لابنتكم وظهرت النتائج، هل هناك طريقة أخرى ترغبون في إضافتها إذا كانت لابنتكم جوانب ضعف ناقشتها معلمتها معكم مسبقاً؟</label> <select id="parentHasAdditionalMethod" style="width: 100%; padding: 10px; border: 1px solid #ffb74d; border-radius: 10px; background: white; color: #e65100;"> <option value="">اختاروا إجابة...</option> <option value="لا">لا، لا يوجد (اكتفي بطريقة المعلم)</option> <option value="نعم">نعم يوجد</option> </select>
+      </div>
+      <div id="parentAdditionalMethodContainer" style="margin-bottom: 1rem; display: none;"><label style="display: block; margin-bottom: 0.5rem; font-weight: 600; color: #e65100; font-size: 0.95rem;">✍️ اكتبوا الطريقة الإضافية التي ترغبون فيها</label> <textarea id="parentAdditionalMethod" placeholder="شاركونا أفكاركم..." style="width: 100%; min-height: 80px; padding: 10px; border: 1px solid #ffb74d; border-radius: 10px; background: white; color: #e65100; resize: vertical;"></textarea>
+      </div>
+     </div>
+     <div class="card-soft" style="margin-top: 1rem; background: linear-gradient(135deg, #e1f5fe, #e8eaf6); border: 2px solid #64b5f6;">
+      <h4 style="color: #1976d2; margin-bottom: 1rem; display: flex; align-items: center; gap: 0.5rem;"><span style="font-size: 1.3rem;">📊</span> <span>استبيان سريع</span></h4>
+      <div style="margin-bottom: 1.25rem;"><label style="display: block; margin-bottom: 0.5rem; font-weight: 600; color: #0d47a1; font-size: 0.95rem;">❓ هل تقوم ابنتكم دائماً بإخباركم بتحصيلها الدراسي في مادة التقنية الرقمية؟</label> <select id="parentInformParent" style="width: 100%; padding: 10px; border: 1px solid #64b5f6; border-radius: 10px; background: white; color: #1976d2;"> <option value="">اختاروا إجابة...</option> <option value="دائماً">دائماً ✅</option> <option value="غالباً">غالباً 👍</option> <option value="أحياناً">أحياناً 🤔</option> <option value="نادراً">نادراً 😐</option> <option value="أبداً">أبداً ❌</option> </select>
+      </div>
+      <div style="margin-bottom: 1.25rem;"><label style="display: block; margin-bottom: 0.5rem; font-weight: 600; color: #0d47a1; font-size: 0.95rem;">⭐ ما مدى رضاكم عن آلية المتابعة هذه؟</label> <select id="parentSatisfactionLevel" style="width: 100%; padding: 10px; border: 1px solid #64b5f6; border-radius: 10px; background: white; color: #1976d2;"> <option value="">اختاروا إجابة...</option> <option value="راضون جداً">راضون جداً ⭐⭐⭐⭐⭐</option> <option value="راضون">راضون ⭐⭐⭐⭐</option> <option value="محايدون">محايدون ⭐⭐⭐</option> <option value="غير راضين">غير راضين ⭐⭐</option> <option value="غير راضين تماماً">غير راضين تماماً ⭐</option> </select>
+      </div><button id="submitParentSurvey" style="width: 100%; background: linear-gradient(90deg, #2196f3, #1976d2); color: white; padding: 12px; border-radius: 10px; font-weight: 700; font-size: 1rem;"> 📩 إرسال الاستبيان </button>
+     </div>
+     <div style="margin-top: 2rem; text-align: center; display: flex; gap: 10px; justify-content: center; flex-wrap: wrap;"><button onclick="contactTeacherWhatsAppParent()" style="background: linear-gradient(90deg, #25D366, #128C7E); border: none; color: white; padding: 10px 12px; border-radius: 10px; font-weight: 700; cursor: pointer;">📲 تواصل مع المعلمة</button> <button class="ghost">🖨️ طباعة التقرير</button>
+     </div>
+    </div>
+   </section>
+  </main><!-- Modal for all dialogs -->
+  <div id="modalOverlay" class="modal-overlay">
+   <div class="modal-content">
+    <div class="modal-header">
+     <h3 id="modalTitle">عنوان</h3><button class="modal-close" onclick="closeModal()"></button>
+    </div>
+    <div class="modal-body" id="modalBody"><!-- Dynamic content -->
+    </div>
+    <div class="modal-footer" id="modalFooter"><button class="ghost" onclick="closeModal()">إغلاق</button>
+    </div>
+   </div>
+  </div>
+  <script>
+    // إعدادات التطبيق
+    const TEACHER_PIN = "1234";
+    window.contactTeacherWhatsAppParent = function() {
+      const phoneNumber = "966XXXXXXXXX";
+      const studentName = document.getElementById('pName').textContent;
+      const message = `السلام عليكم معلمتي الفاضلة 🌸\n\nنحن أولياء أمر الطالبة: ${studentName}\nنرغب في التواصل معك بخصوص مادة التقنية الرقمية.\n\nشكراً لك 💚`;
+      const whatsappURL = `https://wa.me/${phoneNumber}?text=${encodeURIComponent(message)}`;
+      window.open(whatsappURL, '_blank', 'noopener,noreferrer');
+    };
+
+    // ربط الأزرار
+    document.getElementById('showTeacher').addEventListener('click', function() {
+      document.querySelectorAll('.login-card').forEach(c => c.classList.add('hidden'));
+      document.getElementById('teacherLogin').classList.remove('hidden');
+    });
+
+    document.getElementById('showStudent').addEventListener('click', function() {
+      document.querySelectorAll('.login-card').forEach(c => c.classList.add('hidden'));
+      document.getElementById('studentLogin').classList.remove('hidden');
+    });
+
+    document.getElementById('showParent').addEventListener('click', function() {
+      document.querySelectorAll('.login-card').forEach(c => c.classList.add('hidden'));
+      document.getElementById('parentLogin').classList.remove('hidden');
+    });
+
+    // أزرار الإغلاق
+    document.getElementById('closeTeacher').addEventListener('click', function() {
+      document.getElementById('teacherLogin').classList.add('hidden');
+    });
+
+    document.getElementById('closeStudent').addEventListener('click', function() {
+      document.getElementById('studentLogin').classList.add('hidden');
+    });
+
+    document.getElementById('closeParent').addEventListener('click', function() {
+      document.getElementById('parentLogin').classList.add('hidden');
+    });
+
+    // أزرار الدخول
+    document.getElementById('teacherEnter').addEventListener('click', function() {
+      const code = document.getElementById('teacherCode').value.trim();
+      if (code !== TEACHER_PIN) {
+        showModal('خطأ', '<p style="text-align: center; color: var(--danger);">الرقم السري غير صحيح. حاولي مرة أخرى.</p>');
+        return;
+      }
+      document.getElementById('loginMenu').classList.add('hidden');
+      document.getElementById('teacherPanel').classList.remove('hidden');
+    });
+
+    document.getElementById('studentEnter').addEventListener('click', function() {
+      const name = document.getElementById('studentNameInput').value.trim();
+      if (!name) {
+        showModal('تنبيه', '<p style="text-align: center;">يرجى إدخال الاسم</p>');
+        return;
+      }
+      
+      const student = studentsData.find(s => s.name === name);
+      if (!student) {
+        showModal('خطأ', '<p style="text-align: center;">لم يتم العثور على الطالبة. يرجى التأكد من الاسم.</p>');
+        return;
+      }
+      
+      displayStudentReport(student);
+      
+      document.getElementById('loginMenu').classList.add('hidden');
+      document.getElementById('studentPanel').classList.remove('hidden');
+    });
+
+    document.getElementById('parentEnter').addEventListener('click', function() {
+      const name = document.getElementById('parentNameInput').value.trim();
+      if (!name) {
+        showModal('تنبيه', '<p style="text-align: center;">يرجى إدخال اسم الطالبة</p>');
+        return;
+      }
+      
+      const student = studentsData.find(s => s.name === name);
+      if (!student) {
+        showModal('خطأ', '<p style="text-align: center;">لم يتم العثور على الطالبة. يرجى التأكد من الاسم.</p>');
+        return;
+      }
+      
+      displayParentReport(student);
+      
+      document.getElementById('loginMenu').classList.add('hidden');
+      document.getElementById('parentPanel').classList.remove('hidden');
+    });
+
+    // أزرار العودة
+    document.getElementById('backToMenu1').addEventListener('click', function() {
+      document.getElementById('teacherPanel').classList.add('hidden');
+      document.getElementById('loginMenu').classList.remove('hidden');
+      document.querySelectorAll('.login-card').forEach(c => c.classList.add('hidden'));
+    });
+
+    document.getElementById('backToMenu2').addEventListener('click', function() {
+      document.getElementById('studentPanel').classList.add('hidden');
+      document.getElementById('loginMenu').classList.remove('hidden');
+      document.querySelectorAll('.login-card').forEach(c => c.classList.add('hidden'));
+    });
+
+    document.getElementById('backToMenu3').addEventListener('click', function() {
+      document.getElementById('parentPanel').classList.add('hidden');
+      document.getElementById('loginMenu').classList.remove('hidden');
+      document.querySelectorAll('.login-card').forEach(c => c.classList.add('hidden'));
+    });
+
+    // معالج القائمة المنسدلة للطريقة الإضافية - الطالبة
+    document.getElementById('hasAdditionalMethod').addEventListener('change', function() {
+      const container = document.getElementById('additionalMethodContainer');
+      if (this.value === 'نعم') {
+        container.style.display = 'block';
+      } else {
+        container.style.display = 'none';
+      }
+    });
+
+    // معالج القائمة المنسدلة للطريقة الإضافية - ولي الأمر
+    document.getElementById('parentHasAdditionalMethod').addEventListener('change', function() {
+      const container = document.getElementById('parentAdditionalMethodContainer');
+      if (this.value === 'نعم') {
+        container.style.display = 'block';
+      } else {
+        container.style.display = 'none';
+      }
+    });
+
+    // نظام Modal
+    function showModal(title, bodyHTML, footerHTML = '') {
+      document.getElementById('modalTitle').textContent = title;
+      document.getElementById('modalBody').innerHTML = bodyHTML;
+      if (footerHTML) {
+        document.getElementById('modalFooter').innerHTML = footerHTML;
+      } else {
+        document.getElementById('modalFooter').innerHTML = '<button class="ghost" onclick="closeModal()">إغلاق</button>';
+      }
+      document.getElementById('modalOverlay').classList.add('active');
+    }
+
+    function closeModal() {
+      document.getElementById('modalOverlay').classList.remove('active');
+    }
+
+    // نظام إدارة البيانات
+    const STORAGE_KEY = "gradingData.v1";
+    let studentsData = loadData();
+
+    function loadData() {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (!raw) return [];
+      try {
+        return JSON.parse(raw);
+      } catch {
+        return [];
+      }
+    }
+
+    function saveData() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(studentsData));
+      renderTable();
+    }
+
+    function renderTable() {
+      const tbody = document.getElementById('gradesTableBody');
+      tbody.innerHTML = '';
+
+      if (studentsData.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="16" style="text-align: center; padding: 3rem 1rem; color: var(--muted);"><div style="font-size: 3rem;">📚</div><p>لا توجد طالبات عد</p></td></tr>';
+        updateStatistics();
+        return;
+      }
+
+      studentsData.forEach((student, index) => {
+        const total = (student.exams || 0) + (student.practical || 0) + (student.homework || 0) + (student.discussion || 0);
+        const tr = document.createElement('tr');
+        tr.style.background = '#fff';
+        tr.innerHTML = `
+          <td style="padding: 8px 6px; border-bottom: 1px solid #eef3f9; text-align: center;">${student.name}</td>
+          <td style="padding: 8px 6px; border-bottom: 1px solid #eef3f9; text-align: center;">${student.class}</td>
+          <td contenteditable="true" data-index="${index}" data-field="exams" style="padding: 8px 6px; border-bottom: 1px solid #eef3f9; text-align: center; cursor: text;">${student.exams || 0}</td>
+          <td contenteditable="true" data-index="${index}" data-field="practical" style="padding: 8px 6px; border-bottom: 1px solid #eef3f9; text-align: center; cursor: text;">${student.practical || 0}</td>
+          <td contenteditable="true" data-index="${index}" data-field="homework" style="padding: 8px 6px; border-bottom: 1px solid #eef3f9; text-align: center; cursor: text;">${student.homework || 0}</td>
+          <td contenteditable="true" data-index="${index}" data-field="discussion" style="padding: 8px 6px; border-bottom: 1px solid #eef3f9; text-align: center; cursor: text;">${student.discussion || 0}</td>
+          
+          <td style="padding: 8px 6px; border-bottom: 1px solid #eef3f9; text-align: center;">
+            <div style="display: flex; flex-direction: column; gap: 4px; align-items: center;">
+              <select data-index="${index}" data-field="teamwork" style="padding: 4px 8px; border: 1px solid #dfe7f1; border-radius: 6px; background: white; font-size: 0.85rem; width: 100%;">
+                <option value="">اختر...</option>
+                <option value="ممتاز" ${student.teamwork === 'ممتاز' ? 'selected' : ''}>ممتاز ⭐</option>
+                <option value="جيد جداً" ${student.teamwork === 'جيد جداً' ? 'selected' : ''}>جيد جداً 👍</option>
+                <option value="جيد" ${student.teamwork === 'جيد' ? 'selected' : ''}>جيد ✅</option>
+                <option value="مقبول" ${student.teamwork === 'مقبول' ? 'selected' : ''}>مقبول 👌</option>
+                <option value="ضعيف" ${student.teamwork === 'ضعيف' ? 'selected' : ''}>ضعيف ⚠️</option>
+              </select>
+              <button onclick="addTeamworkNote(${index})" style="padding: 3px 6px; font-size: 0.75rem; background: #e3f2fd; color: #1976d2; border: 1px solid #90caf9; border-radius: 4px; cursor: pointer; white-space: nowrap;">📝 ملاحظة</button>
+            </div>
+          </td>
+          
+          <td style="padding: 8px 6px; border-bottom: 1px solid #eef3f9; text-align: center;">
+            <div style="display: flex; flex-direction: column; gap: 4px; align-items: center;">
+              <textarea data-index="${index}" data-field="excellence" placeholder="اكتب نقاط التميز..." style="padding: 6px; border: 1px solid #dfe7f1; border-radius: 6px; font-size: 0.85rem; width: 100%; min-height: 50px; resize: vertical;">${student.excellence || ''}</textarea>
+              <button onclick="suggestExcellence(${index})" style="padding: 3px 6px; font-size: 0.75rem; background: #fff3e0; color: #e65100; border: 1px solid #ffb74d; border-radius: 4px; cursor: pointer;">💡 اقتراح</button>
+            </div>
+          </td>
+          
+          <td style="padding: 8px 6px; border-bottom: 1px solid #eef3f9; text-align: center;">
+            <div style="display: flex; flex-direction: column; gap: 4px; align-items: center;">
+              <textarea data-index="${index}" data-field="strengths" placeholder="اكتب نقاط القوة..." style="padding: 6px; border: 1px solid #dfe7f1; border-radius: 6px; font-size: 0.85rem; width: 100%; min-height: 50px; resize: vertical;">${student.strengths || ''}</textarea>
+              <button onclick="suggestStrengths(${index})" style="padding: 3px 6px; font-size: 0.75rem; background: #e8f5e9; color: #2e7d32; border: 1px solid #81c784; border-radius: 4px; cursor: pointer;">💪 اقتراح</button>
+            </div>
+          </td>
+          
+          <td style="padding: 8px 6px; border-bottom: 1px solid #eef3f9; text-align: center;">
+            <div style="display: flex; flex-direction: column; gap: 4px; align-items: center;">
+              <textarea data-index="${index}" data-field="weaknesses" placeholder="اكتب نقاط الضعف..." style="padding: 6px; border: 1px solid #dfe7f1; border-radius: 6px; font-size: 0.85rem; width: 100%; min-height: 50px; resize: vertical;">${student.weaknesses || ''}</textarea>
+              <button onclick="suggestWeaknesses(${index})" style="padding: 3px 6px; font-size: 0.75rem; background: #ffebee; color: #c62828; border: 1px solid #ef5350; border-radius: 4px; cursor: pointer;">📋 اقتراح</button>
+            </div>
+          </td>
+          
+          <td style="padding: 8px 6px; border-bottom: 1px solid #eef3f9; text-align: center;">
+            <div style="display: flex; flex-direction: column; gap: 4px; align-items: center;">
+              <strong style="font-size: 1.1rem; color: ${total >= 90 ? '#2e7d32' : total >= 75 ? '#1976d2' : total >= 60 ? '#f57c00' : '#d32f2f'};">${total}</strong>
+              <div style="width: 100%; height: 6px; background: #e0e0e0; border-radius: 3px; overflow: hidden;">
+                <div style="height: 100%; background: ${total >= 90 ? '#4caf50' : total >= 75 ? '#2196f3' : total >= 60 ? '#ff9800' : '#f44336'}; width: ${total}%; transition: width 0.3s;"></div>
+              </div>
+            </div>
+          </td>
+          
+          <td style="padding: 8px 6px; border-bottom: 1px solid #eef3f9; text-align: center;">
+            <div style="display: flex; flex-direction: column; gap: 4px; align-items: center;">
+              <textarea data-index="${index}" data-field="improvementPlan" placeholder="خطة التحسين..." style="padding: 6px; border: 1px solid #dfe7f1; border-radius: 6px; font-size: 0.85rem; width: 100%; min-height: 50px; resize: vertical;">${student.improvementPlan || ''}</textarea>
+              <div style="display: flex; gap: 4px; width: 100%;">
+                <button onclick="generatePlan(${index})" style="padding: 3px 6px; font-size: 0.75rem; background: #f3e5f5; color: #7b1fa2; border: 1px solid #ba68c8; border-radius: 4px; cursor: pointer; flex: 1;">🤖 توليد</button>
+                <button onclick="viewPlanHistory(${index})" style="padding: 3px 6px; font-size: 0.75rem; background: #e1f5fe; color: #0277bd; border: 1px solid #4fc3f7; border-radius: 4px; cursor: pointer; flex: 1;">📜 سجل</button>
+              </div>
+            </div>
+          </td>
+          
+          <td style="padding: 8px 6px; border-bottom: 1px solid #eef3f9; text-align: center;">
+            <div style="display: flex; flex-direction: column; gap: 4px; align-items: center;">
+              <select data-index="${index}" data-field="studentStatus" style="padding: 4px 8px; border: 1px solid #dfe7f1; border-radius: 6px; background: white; font-size: 0.85rem; width: 100%;">
+                <option value="">اختر...</option>
+                <option value="متفوقة" ${student.studentStatus === 'متفوقة' ? 'selected' : ''}>متفوقة 🏆</option>
+                <option value="جيدة" ${student.studentStatus === 'جيدة' ? 'selected' : ''}>جيدة ✨</option>
+                <option value="متوسطة" ${student.studentStatus === 'متوسطة' ? 'selected' : ''}>متوسطة 📊</option>
+                <option value="تحتاج دعم" ${student.studentStatus === 'تحتاج دعم' ? 'selected' : ''}>تحتاج دعم 🆘</option>
+              </select>
+              <button onclick="analyzeStatus(${index})" style="padding: 3px 6px; font-size: 0.75rem; background: #fce4ec; color: #c2185b; border: 1px solid #f48fb1; border-radius: 4px; cursor: pointer; white-space: nowrap;">📊 تحليل</button>
+            
+      
+      
+      
+              </div>
+          </td>
+          
+          <td style="padding: 8px 6px; border-bottom: 1px solid #eef3f9; text-align: center;">
+            <div style="display: flex; flex-direction: column; gap: 4px; align-items: center;">
+              <select data-index="${index}" data-field="parentContact" style="padding: 4px 8px; border: 1px solid #dfe7f1; border-radius: 6px; background: white; font-size: 0.85rem; width: 100%;">
+                <option value="لا" ${student.parentContact === 'لا' ? 'selected' : ''}>لا ❌</option>
+                <option value="نعم" ${student.parentContact === 'نعم' ? 'selected' : ''}>نعم ✅</option>
+              </select>
+              <div style="display: flex; gap: 4px; width: 100%;">
+                <button onclick="logContact(${index})" style="padding: 3px 6px; font-size: 0.75rem; background: #e8f5e9; color: #2e7d32; border: 1px solid #81c784; border-radius: 4px; cursor: pointer; flex: 1;">📞 تسجيل</button>
+                <button onclick="viewContactHistory(${index})" style="padding: 3px 6px; font-size: 0.75rem; background: #fff3e0; color: #e65100; border: 1px solid #ffb74d; border-radius: 4px; cursor: pointer; flex: 1;">📋 سجل</button>
+              </div>
+            </div>
+          </td>
+          
+          <td contenteditable="true" data-index="${index}" data-field="attendance" style="padding: 8px 6px; border-bottom: 1px solid #eef3f9; text-align: center; cursor: text;">${student.attendance || 0}</td>
+          <td style="padding: 8px 6px; border-bottom: 1px solid #eef3f9; text-align: center;">
+            <button class="danger" onclick="deleteStudent(${index})" style="padding: 4px 8px; font-size: 0.85rem;">🗑️</button>
+          </td>
+        `;
+        tbody.appendChild(tr);
+      });
+
+      // تفعيل التعديل المباشر للأرقام
+      document.querySelectorAll('td[contenteditable="true"]').forEach(td => {
+        td.addEventListener('blur', function() {
+          const index = parseInt(this.dataset.index);
+          const field = this.dataset.field;
+          
+          if (['exams', 'practical', 'homework', 'discussion', 'attendance'].includes(field)) {
+            const value = parseInt(this.textContent) || 0;
+            const maxValues = { exams: 20, practical: 30, homework: 30, discussion: 20, attendance: 100 };
+            const finalValue = Math.max(0, Math.min(maxValues[field] || 100, value));
+            this.textContent = finalValue;
+            studentsData[index][field] = finalValue;
+          } else {
+            studentsData[index][field] = this.textContent.trim();
+          }
+          saveData();
+        });
+      });
+
+      // تفعيل التعديل للـ textarea
+      document.querySelectorAll('textarea[data-index]').forEach(textarea => {
+        textarea.addEventListener('blur', function() {
+          const index = parseInt(this.dataset.index);
+          const field = this.dataset.field;
+          studentsData[index][field] = this.value.trim();
+          saveData();
+        });
+      });
+
+      // تفعيل القوائم المنسدلة
+      document.querySelectorAll('select[data-index]').forEach(select => {
+        select.addEventListener('change', function() {
+          const index = parseInt(this.dataset.index);
+          const field = this.dataset.field;
+          studentsData[index][field] = this.value;
+          saveData();
+        });
+      });
+
+      updateStatistics();
+    }
+    
+    function updateStatistics() {
+      const totalStudents = studentsData.length;
+      
+      if (totalStudents === 0) {
+        document.getElementById('countStudents').textContent = '0';
+        document.getElementById('classAvg').textContent = '0';
+        document.getElementById('attendanceRate').textContent = '0%';
+        document.getElementById('overduePlans').textContent = '0';
+        document.getElementById('dueSoonPlans').textContent = '0';
+        document.getElementById('dueTodayPlans').textContent = '0';
+        return;
+      }
+      
+      const avgTotal = studentsData.reduce((sum, s) => sum + ((s.exams || 0) + (s.practical || 0) + (s.homework || 0) + (s.discussion || 0)), 0) / totalStudents;
+      const totalAttendanceDays = studentsData.reduce((sum, s) => sum + (s.attendance || 0), 0);
+      const avgAttendance = totalAttendanceDays / totalStudents;
+      const attendanceRate = ((avgAttendance / 100) * 100).toFixed(0);
+      
+      document.getElementById('countStudents').textContent = totalStudents;
+      document.getElementById('classAvg').textContent = avgTotal.toFixed(1);
+      document.getElementById('attendanceRate').textContent = attendanceRate + '%';
+      
+      // حساب الخطط (افتراضياً 0 حتى يتم استيراد ملف الخطط)
+      document.getElementById('overduePlans').textContent = '0';
+      document.getElementById('dueSoonPlans').textContent = '0';
+      document.getElementById('dueTodayPlans').textContent = '0';
+    }
+
+    // وظائف الأعمدة المتقدمة
+    window.addTeamworkNote = function(index) {
+      const student = studentsData[index];
+      showModal('ملاحظة التعاون مع المجموعة', `
+        <div style="margin-bottom: 1.5rem;">
+          <label style="display: block; margin-bottom: 0.5rem; font-weight: 600; color: var(--brand);">الطالبة:</label>
+          <div style="padding: 0.75rem; background: #f5f9fc; border-radius: 8px; font-weight: 700; font-size: 1.05rem; color: var(--text);">
+            ${student.name}
+          </div>
+        </div>
+        
+        <div style="margin-bottom: 1rem;">
+          <label style="display: block; margin-bottom: 0.5rem; font-weight: 600; color: var(--text);">الملاحظة:</label>
+          <textarea id="teamworkNoteText" placeholder="اكتب ملاحظة عن تعاون الطالبة مع المجموعة..." style="width: 100%; min-height: 120px; padding: 12px; border: 1px solid #dfe7f1; border-radius: 10px; font-size: 1rem; resize: vertical;">${student.teamworkNote || ''}</textarea>
+        </div>
+      `, `
+        <button onclick="saveTeamworkNote(${index})">💾 حفظ</button>
+        <button class="ghost" onclick="closeModal()">إلغاء</button>
+      `);
+    };
+    
+    window.saveTeamworkNote = function(index) {
+      const noteText = document.getElementById('teamworkNoteText').value.trim();
+      studentsData[index].teamworkNote = noteText;
+      saveData();
+      closeModal();
+      showModal('تم الحفظ', '<p style="text-align: center; color: #2e7d32;">✅ تم حفظ ملاحظة التعاون بنجاح</p>');
+      setTimeout(closeModal, 1500);
+    };
+
+    window.suggestExcellence = function(index) {
+      const student = studentsData[index];
+      const suggestions = [
+        'تميز في حل المشكلات بطرق إبداعية',
+        'تمتلك مهارة تقديم الأفكار بوضوح',
+        'تظهر قيادة واضحة في المشاريع الجماعية',
+        'تبدي اهتماماً واضحاً بالتفاصيل الدقيقة',
+        'تتمتع بسرعة استيعاب المفاهيم الجديدة'
+      ];
+      
+      const currentPoints = (student.excellence || '').split('•').filter(p => p.trim()).map(p => p.trim());
+      
+      showModal('اقتراحات لنقاط التميز', `
+        <div style="margin-bottom: 1.5rem;">
+          <label style="display: block; margin-bottom: 0.5rem; font-weight: 600; color: var(--brand);">الطالبة:</label>
+          <div style="padding: 0.75rem; background: #f5f9fc; border-radius: 8px; font-weight: 700; font-size: 1.05rem; color: var(--text);">
+            ${student.name}
+          </div>
+        </div>
+        
+        <div style="margin-bottom: 1.5rem;">
+          <label style="display: block; margin-bottom: 0.75rem; font-weight: 600; color: var(--text);">اختر نقاط التميز (يمكن اختيار أكثر من نقطة):</label>
+          <div id="excellenceSuggestions" style="display: flex; flex-direction: column; gap: 0.5rem;">
+            ${suggestions.map((sug, i) => `
+              <label style="display: flex; align-items: start; gap: 0.5rem; padding: 0.75rem; background: #fff3e0; border: 2px solid #ffe0b2; border-radius: 8px; cursor: pointer; transition: all 0.2s;">
+                <input type="checkbox" id="excellence_${i}" value="${sug}" style="margin-top: 0.25rem; width: 18px; height: 18px; cursor: pointer;">
+                <span style="flex: 1; line-height: 1.5;">✨ ${sug}</span>
+              </label>
+            `).join('')}
+          </div>
+        </div>
+        
+        <div style="margin-bottom: 1rem;">
+          <label style="display: block; margin-bottom: 0.5rem; font-weight: 600; color: var(--text);">أو اكتب نقطة تميز جديدة:</label>
+          <textarea id="customExcellence" placeholder="اكتب نقطة تميز مخصصة..." style="width: 100%; min-height: 80px; padding: 12px; border: 1px solid #dfe7f1; border-radius: 10px; font-size: 1rem; resize: vertical;"></textarea>
+        </div>
+        
+        ${currentPoints.length > 0 ? `
+          <div style="background: #e8f5e9; padding: 1rem; border-radius: 8px; margin-bottom: 1rem; border: 2px solid #81c784;">
+            <p style="font-weight: 600; color: #2e7d32; margin-bottom: 0.5rem; font-size: 0.9rem;">📋 النقاط المضافة حالياً:</p>
+            <div style="font-size: 0.9rem; line-height: 1.8; color: var(--text);">
+              ${currentPoints.map(p => `• ${p}`).join('<br>')}
+            </div>
+          </div>
+        ` : ''}
+      `, `
+        <button onclick="saveExcellenceSuggestions(${index})">💾 حفظ النقاط</button>
+        <button class="ghost" onclick="closeModal()">إلغاء</button>
+      `);
+    };
+    
+    window.saveExcellenceSuggestions = function(index) {
+      const selectedPoints = [];
+      
+      document.querySelectorAll('#excellenceSuggestions input[type="checkbox"]:checked').forEach(checkbox => {
+        selectedPoints.push(checkbox.value);
+      });
+      
+      const customPoint = document.getElementById('customExcellence').value.trim();
+      if (customPoint) {
+        selectedPoints.push(customPoint);
+      }
+      
+      if (selectedPoints.length === 0) {
+        showModal('تنبيه', '<p style="text-align: center;">يرجى اختيار نقطة تميز واحدة على الأقل أو كتابة نقطة مخصصة</p>');
+        return;
+      }
+      
+      const currentPoints = (studentsData[index].excellence || '').split('•').filter(p => p.trim()).map(p => p.trim());
+      const allPoints = [...new Set([...currentPoints, ...selectedPoints])];
+      
+      studentsData[index].excellence = allPoints.map(p => `• ${p}`).join('\n');
+      saveData();
+      closeModal();
+      showModal('تم الحفظ', '<p style="text-align: center; color: #2e7d32;">✅ تم إضافة نقاط التميز بنجاح</p>');
+      setTimeout(closeModal, 1500);
+    };
+
+    window.suggestStrengths = function(index) {
+      const student = studentsData[index];
+      const suggestions = [
+        'الالتزام بالمواعيد والانضباط',
+        'المشاركة الفعالة في النقاشات',
+        'إتقان المهارات العملية',
+        'التفاعل الإيجابي مع الزميلات',
+        'القدرة على العمل بشكل مستقل'
+      ];
+      
+      const currentPoints = (student.strengths || '').split('إغلاق').filter(p => p.trim()).map(p => p.trim());
+      
+      showModal('اقتراحات لنقاط القوة', `
+        <div style="margin-bottom: 1.5rem;">
+          <label style="display: block; margin-bottom: 0.5rem; font-weight: 600; color: var(--brand);">الطالبة:</label>
+          <div style="padding: 0.75rem; background: #f5f9fc; border-radius: 8px; font-weight: 700; font-size: 1.05rem; color: var(--text);">
+            ${student.name}
+          </div>
+        </div>
+        
+        <div style="margin-bottom: 1.5rem;">
+          <label style="display: block; margin-bottom: 0.75rem; font-weight: 600; color: var(--text);">اختر نقاط القوة (يمكن اختيار أكثر من نقطة):</label>
+          <div id="strengthsSuggestions" style="display: flex; flex-direction: column; gap: 0.5rem;">
+            ${suggestions.map((sug, i) => `
+              <label style="display: flex; align-items: start; gap: 0.5rem; padding: 0.75rem; background: #e8f5e9; border: 2px solid #c8e6c9; border-radius: 8px; cursor: pointer; transition: all 0.2s;">
+                <input type="checkbox" id="strength_${i}" value="${sug}" style="margin-top: 0.25rem; width: 18px; height: 18px; cursor: pointer;">
+                <span style="flex: 1; line-height: 1.5;">💪 ${sug}</span>
+              </label>
+            `).join('')}
+          </div>
+        </div>
+        
+        <div style="margin-bottom: 1rem;">
+          <label style="display: block; margin-bottom: 0.5rem; font-weight: 600; color: var(--text);">أو اكتب نقطة قوة جديدة:</label>
+          <textarea id="customStrength" placeholder="اكتب نقطة قوة مخصصة..." style="width: 100%; min-height: 80px; padding: 12px; border: 1px solid #dfe7f1; border-radius: 10px; font-size: 1rem; resize: vertical;"></textarea>
+        </div>
+        
+        ${currentPoints.length > 0 ? `
+          <div style="background: #e3f2fd; padding: 1rem; border-radius: 8px; margin-bottom: 1rem; border: 2px solid #90caf9;">
+            <p style="font-weight: 600; color: #1976d2; margin-bottom: 0.5rem; font-size: 0.9rem;">📋 النقاط المضافة حالياً:</p>
+            <div style="font-size: 0.9rem; line-height: 1.8; color: var(--text);">
+              ${currentPoints.map(p => `• ${p}`).join('<br>')}
+            </div>
+          </div>
+        ` : ''}
+      `, `
+        <button onclick="saveStrengthsSuggestions(${index})">💾 حفظ النقاط</button>
+        <button class="ghost" onclick="closeModal()">إلغاء</button>
+      `);
+    };
+    
+    window.saveStrengthsSuggestions = function(index) {
+      const selectedPoints = [];
+      
+      document.querySelectorAll('#strengthsSuggestions input[type="checkbox"]:checked').forEach(checkbox => {
+        selectedPoints.push(checkbox.value);
+      });
+      
+      const customPoint = document.getElementById('customStrength').value.trim();
+      if (customPoint) {
+        selectedPoints.push(customPoint);
+      }
+      
+      if (selectedPoints.length === 0) {
+        showModal('تنبيه', '<p style="text-align: center;">يرجى اختيار نقطة قوة واحدة على الأقل أو كتابة نقطة مخصصة</p>');
+        return;
+      }
+      
+      const currentPoints = (studentsData[index].strengths || '').split('•').filter(p => p.trim()).map(p => p.trim());
+      const allPoints = [...new Set([...currentPoints, ...selectedPoints])];
+      
+      studentsData[index].strengths = allPoints.map(p => `• ${p}`).join('\n');
+      saveData();
+      closeModal();
+      showModal('تم الحفظ', '<p style="text-align: center; color: #2e7d32;">✅ تم إضافة نقاط القوة بنجاح</p>');
+      setTimeout(closeModal, 1500);
+    };
+
+    window.suggestWeaknesses = function(index) {
+      const student = studentsData[index];
+      const suggestions = [
+        'تحتاج لتحسين المشاركة في الصف',
+        'تحتاج لتقوية مهارات إدارة الوقت',
+        'تحتاج لتطوير مهارة التفكير النقدي',
+        'تحتاج لتحسين أسلوب تنظيم الأفكار',
+        'تحتاج لمزيد من الثقة عند التقديم'
+      ];
+      
+      const currentPoints = (student.weaknesses || '').split('•').filter(p => p.trim()).map(p => p.trim());
+      
+      showModal('اقتراحات لنقاط الضعف', `
+        <div style="margin-bottom: 1.5rem;">
+          <label style="display: block; margin-bottom: 0.5rem; font-weight: 600; color: var(--brand);">الطالبة:</label>
+          <div style="padding: 0.75rem; background: #f5f9fc; border-radius: 8px; font-weight: 700; font-size: 1.05rem; color: var(--text);">
+            ${student.name}
+          </div>
+        </div>
+        
+        <div style="margin-bottom: 1.5rem;">
+          <label style="display: block; margin-bottom: 0.75rem; font-weight: 600; color: var(--text);">اختر نقاط الضعف (يمكن اختيار أكثر من نقطة):</label>
+          <div id="weaknessesSuggestions" style="display: flex; flex-direction: column; gap: 0.5rem;">
+            ${suggestions.map((sug, i) => `
+              <label style="display: flex; align-items: start; gap: 0.5rem; padding: 0.75rem; background: #ffebee; border: 2px solid #ffcdd2; border-radius: 8px; cursor: pointer; transition: all 0.2s;">
+                <input type="checkbox" id="weakness_${i}" value="${sug}" style="margin-top: 0.25rem; width: 18px; height: 18px; cursor: pointer;">
+                <span style="flex: 1; line-height: 1.5;">📋 ${sug}</span>
+              </label>
+            `).join('')}
+          </div>
+        </div>
+        
+        <div style="margin-bottom: 1rem;">
+          <label style="display: block; margin-bottom: 0.5rem; font-weight: 600; color: var(--text);">أو اكتب نقطة ضعف جديدة:</label>
+          <textarea id="customWeakness" placeholder="اكتب نقطة ضعف مخصصة..." style="width: 100%; min-height: 80px; padding: 12px; border: 1px solid #dfe7f1; border-radius: 10px; font-size: 1rem; resize: vertical;"></textarea>
+        </div>
+        
+        ${currentPoints.length > 0 ? `
+          <div style="background: #fff3e0; padding: 1rem; border-radius: 8px; margin-bottom: 1rem; border: 2px solid #ffb74d;">
+            <p style="font-weight: 600; color: #e65100; margin-bottom: 0.5rem; font-size: 0.9rem;">📋 النقاط المضافة حالياً:</p>
+            <div style="font-size: 0.9rem; line-height: 1.8; color: var(--text);">
+              ${currentPoints.map(p => `• ${p}`).join('<br>')}
+            </div>
+          </div>
+        ` : ''}
+      `, `
+        <button onclick="saveWeaknessesSuggestions(${index})">💾 حفظ النقاط</button>
+        <button class="ghost" onclick="closeModal()">إلغاء</button>
+      `);
+    };
+    
+    window.saveWeaknessesSuggestions = function(index) {
+      const selectedPoints = [];
+      
+      document.querySelectorAll('#weaknessesSuggestions input[type="checkbox"]:checked').forEach(checkbox => {
+        selectedPoints.push(checkbox.value);
+      });
+      
+      const customPoint = document.getElementById('customWeakness').value.trim();
+      if (customPoint) {
+        selectedPoints.push(customPoint);
+      }
+      
+      if (selectedPoints.length === 0) {
+        showModal('تنبيه', '<p style="text-align: center;">يرجى اختيار نقطة ضعف واحدة على الأقل أو كتابة نقطة مخصصة</p>');
+        return;
+      }
+      
+      const currentPoints = (studentsData[index].weaknesses || '').split('•').filter(p => p.trim()).map(p => p.trim());
+      const allPoints = [...new Set([...currentPoints, ...selectedPoints])];
+      
+      studentsData[index].weaknesses = allPoints.map(p => `• ${p}`).join('\n');
+      saveData();
+      closeModal();
+      showModal('تم الحفظ', '<p style="text-align: center; color: #2e7d32;">✅ تم إضافة نقاط الضعف بنجاح</p>');
+      setTimeout(closeModal, 1500);
+    };
+
+    window.generatePlan = function(index) {
+      const student = studentsData[index];
+      const total = (student.exams || 0) + (student.practical || 0) + (student.homework || 0) + (student.discussion || 0);
+      const attendance = student.attendance || 0;
+      const attendanceRate = (attendance / 100) * 100;
+      
+      // تحليل نقاط القوة والضعف
+      const hasStrengths = student.strengths && student.strengths.trim();
+      const hasWeaknesses = student.weaknesses && student.weaknesses.trim();
+      const hasExcellence = student.excellence && student.excellence.trim();
+      
+      // تحليل الأداء في كل مجال
+      const examsPercent = ((student.exams || 0) / 20) * 100;
+      const practicalPercent = ((student.practical || 0) / 30) * 100;
+      const homeworkPercent = ((student.homework || 0) / 30) * 100;
+      const discussionPercent = ((student.discussion || 0) / 20) * 100;
+      
+      // تحديد المجالات التي تحتاج تحسين
+      const weakAreas = [];
+      if (examsPercent < 75) weakAreas.push('الاختبارات');
+      if (practicalPercent < 75) weakAreas.push('التقييم العملي');
+      if (homeworkPercent < 75) weakAreas.push('الواجبات');
+      if (discussionPercent < 75) weakAreas.push('المشاركة والتفاعل الصفي');
+      
+      // بناء الخطة بناءًعلى التحليل
+      let plan = '';
+      
+      // عنوان الخطة حسب المستوى
+      if (total >= 90) {
+        plan += '🏆 خطة إثرائية للحفاظ على التميز:\n\n';
+      } else if (total >= 75) {
+        plan += '📈 خطة تطويرية للوصول للتميز:\n\n';
+      } else if (total >= 60) {
+        plan += '💪 خطة علاجية لتحسين الأداء:\n\n';
+      } else {
+        plan += '🆘 خطة علاجية مكثفة:\n\n';
+      }
+      
+      // القسم الأول: نقاط القوة (إن وجدت)
+      if (hasExcellence || hasStrengths) {
+        plan += '✨ الاستفادة من نقاط التميز والقوة:\n';
+        if (hasExcellence) {
+          plan += `• الاستمرار في تطوير: ${student.excellence.split('•').filter(p => p.trim()).map(p => p.trim()).join(' و')}\n`;
+        }
+        if (hasStrengths) {
+          plan += `• البناء على: ${student.strengths.split('•').filter(p => p.trim()).map(p => p.trim()).join(' و')}\n`;
+        }
+        plan += '\n';
+      }
+      
+      // القسم الثاني: معالجة نقاط الضعف
+      if (hasWeaknesses || weakAreas.length > 0) {
+        plan += '📋 معالجة نقاط الضعف:\n';
+        
+        if (hasWeaknesses) {
+          const weakPoints = student.weaknesses.split('•').filter(p => p.trim()).map(p => p.trim());
+          weakPoints.forEach(point => {
+            if (point.includes('المشاركة')) {
+              plan += '• تشجيع المشاركة من خلال أسئلة محفزة وبيئة داعمة\n';
+            } else if (point.includes('إدارة الوقت')) {
+              plan += '• تدريب على مهارات إدارة الوقت وتنظيم المهام\n';
+            } else if (point.includes('التفكير النقدي')) {
+              plan += '• أنشطة تطبيقية لتنمية مهارات التفكير النقدي\n';
+            } else if (point.includes('تنظيم الأفكار')) {
+              plan += '• استخدام خرائط ذهنية وأدوات تنظيم الأفكار\n';
+            } else if (point.includes('الثقة')) {
+              plan += '• بناء الثقة من خلال التقديم أمام مجموعات صغيرة تدريجياً\n';
+            } else {
+              plan += `• التركيز على تحسين: ${point}\n`;
+            }
+          });
+        }
+        
+        if (weakAreas.length > 0) {
+          plan += `• معالجة مكثفة في: ${weakAreas.join(' و ')}\n`;
+        }
+        plan += '\n';
+      }
+      
+      // القسم الثالث: خطة تحسين الدرجات حسب المجالات الضعيفة
+      if (weakAreas.length > 0) {
+        plan += '🎯 خطة تحسين الأداء الأكاديمي:\n';
+        
+        if (examsPercent < 75) {
+          plan += `• الاختبارات (${student.exams}/20): مراجعة دورية + نماذج اختبارات تدريبية\n`;
+        }
+        if (practicalPercent < 75) {
+          plan += `• التقييم العملي (${student.practical}/30): جلسات تطبيق عملي إضافية + متابعة فردية\n`;
+        }
+        if (homeworkPercent < 75) {
+          plan += `• الواجبات (${student.homework}/30): متابعة يومية + تقديم نماذج إرشادية\n`;
+        }
+        if (discussionPercent < 75) {
+          plan += `• المشاركة (${student.discussion}/20): تشجيع المشاركة + أسئلة موجهة\n`;
+        }
+        plan += '\n';
+      }
+      
+      // القسم الرابع: معالجة الغياب إن وجد
+      if (attendanceRate < 90) {
+        plan += '⚠️ معالجة الغياب:\n';
+        plan += `• نسبة الحضور الحالية: ${attendanceRate.toFixed(0)}% (${attendance}/100 يوم)\n`;
+        plan += '• التواصل مع ولي الأمر لضمان الانتظام\n';
+        plan += '• توفير ملخصات للدروس الفائتة\n';
+        plan += '• جدولة جلسات تعويضية عند الحاجة\n\n';
+      }
+      
+      // القسم الخامس: التوصيات حسب حالة الطالبة
+      plan += '📌 التوصيات والمتابعة:\n';
+      
+      if (student.studentStatus === 'متفوقة') {
+        plan += '• مشاريع إثرائية تحدي لتطوير المهارات\n';
+        plan += '• تكليفها بقيادة مجموعات عمل\n';
+        plan += '• توجيهها لمسابقات ومبادرات تقنية\n';
+      } else if (student.studentStatus === 'تحتاج دعم') {
+        plan += '• متابعة يومية مكثفة\n';
+        plan += '• جلسات دعم فردية (3 مرات أسبوعياً)\n';
+        plan += '• تواصل أسبوعي مع ولي الأمر\n';
+        plan += '• تبسيط المهام وتقسيمها لخطوات صغيرة\n';
+      } else if (student.studentStatus === 'متوسطة') {
+        plan += '• متابعة أسبوعية منتظمة\n';
+        plan += '• جلسات دعم عند الحاجة\n';
+        plan += '• تشجيع ومتابعة التقدم\n';
+      } else if (student.studentStatus === 'جيدة') {
+        plan += '• متابعة دورية\n';
+        plan += '• تحفيز للوصول للتميز\n';
+        plan += '• أنشطة إثرائية تدريجية\n';
+      }
+      
+      // التعاون مع المجموعة
+      if (student.teamwork) {
+        plan += `• الاستفادة من مستوى التعاون (${student.teamwork}) في الأنشطة الجماعية\n`;
+      }
+      
+      plan += '\n⏰ مدة الخطة: ';
+      if (total >= 75) {
+        plan += 'شهر واحد مع تقييم نصفي';
+      } else {
+        plan += 'شهرين مع تقييم أسبوعي';
+      }
+      
+      showModal('خطة رفع المستوى المقترحة 🎯', `
+        <div style="margin-bottom: 1.5rem;">
+          <label style="display: block; margin-bottom: 0.5rem; font-weight: 600; color: var(--brand);">الطالبة:</label>
+          <div style="padding: 0.75rem; background: #f5f9fc; border-radius: 8px; font-weight: 700; font-size: 1.05rem; color: var(--text);">
+            ${student.name}
+          </div>
+        </div>
+        
+        <div style="background: linear-gradient(135deg, #e3f2fd, #e8eaf6); padding: 1rem; border-radius: 10px; margin-bottom: 1rem; border: 2px solid #90caf9;">
+          <div style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 0.75rem;">
+            <div style="background: white; padding: 0.5rem; border-radius: 6px; text-align: center;">
+              <p style="font-size: 0.8rem; color: var(--muted); margin-bottom: 0.25rem;">المجموع</p>
+              <p style="font-size: 1.25rem; font-weight: 700; color: ${total >= 90 ? '#2e7d32' : total >= 75 ? '#1976d2' : total >= 60 ? '#f57c00' : '#d32f2f'};">${total}/100</p>
+            </div>
+            <div style="background: white; padding: 0.5rem; border-radius: 6px; text-align: center;">
+              <p style="font-size: 0.8rem; color: var(--muted); margin-bottom: 0.25rem;">الحضور</p>
+              <p style="font-size: 1.25rem; font-weight: 700; color: ${attendanceRate >= 90 ? '#2e7d32' : attendanceRate >= 75 ? '#f57c00' : '#d32f2f'};">${attendanceRate.toFixed(0)}%</p>
+            </div>
+          </div>
+        </div>
+        
+        <div style="margin-bottom: 1rem;">
+          <label style="display: block; margin-bottom: 0.5rem; font-weight: 600; color: var(--text);">الخطة المقترحة:</label>
+          <textarea id="generatedPlan" style="width: 100%; min-height: 400px; padding: 12px; border: 1px solid #dfe7f1; border-radius: 10px; font-size: 0.95rem; line-height: 1.8; resize: vertical; font-family: 'Tajawal', sans-serif;">${plan}</textarea>
+          <p style="font-size: 0.85rem; color: var(--muted); margin-top: 0.5rem; font-style: italic;">💡 يمكنك تعديل الخطة قبل الحفظ</p>
+        </div>
+      `, `
+        <button onclick="savePlanFromModal(${index})">💾 حفظ الخطة</button>
+        <button class="ghost" onclick="closeModal()">إلغاء</button>
+      `);
+    };
+    
+    window.savePlanFromModal = function(index) {
+      const planText = document.getElementById('generatedPlan').value.trim();
+      if (!planText) {
+        showModal('تنبيه', '<p style="text-align: center;">يرجى كتابة خطة قبل الحفظ</p>');
+        return;
+      }
+      
+      studentsData[index].improvementPlan = planText;
+      
+      // حفظ في سجل الخطط
+      if (!studentsData[index].planHistory) {
+        studentsData[index].planHistory = [];
+      }
+      studentsData[index].planHistory.push({
+        date: new Date().toISOString(),
+        plan: planText,
+        totalScore: (studentsData[index].exams || 0) + (studentsData[index].practical || 0) + (studentsData[index].homework || 0) + (studentsData[index].discussion || 0)
+      });
+      
+      saveData();
+      closeModal();
+      showModal('تم الحفظ', '<p style="text-align: center; color: #2e7d32;">✅ تم حفظ الخطة بنجاح وإضافتها للسجل</p>');
+      setTimeout(closeModal, 1500);
+    };
+
+    window.viewPlanHistory = function(index) {
+      showModal('سجل الخطط', `<p>عرض سجل خطط الطالبة: ${studentsData[index].name}</p>`);
+    };
+
+    window.analyzeStatus = function(index) {
+      showModal('تحليل الحالة', `<p>تحليل حالة الطالبة: ${studentsData[index].name}</p>`);
+    };
+
+    window.logContact = function(index) {
+      const student = studentsData[index];
+      showModal('تسجيل تواصل مع ولي الأمر', `
+        <div style="margin-bottom: 1.5rem;">
+          <label style="display: block; margin-bottom: 0.5rem; font-weight: 600; color: var(--brand);">الطالبة:</label>
+          <div style="padding: 0.75rem; background: #f5f9fc; border-radius: 8px; font-weight: 700; font-size: 1.05rem; color: var(--text);">
+            ${student.name}
+          </div>
+        </div>
+        
+        <div style="margin-bottom: 1.5rem;">
+          <label style="display: block; margin-bottom: 0.75rem; font-weight: 600; color: var(--text);">طريقة التواصل:</label>
+          <div style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 0.75rem;">
+            <label style="display: flex; align-items: center; gap: 0.5rem; padding: 0.75rem; background: #e3f2fd; border: 2px solid #90caf9; border-radius: 8px; cursor: pointer; transition: all 0.2s;">
+            /*  <input type="radio" name="contactMethod" value="هاتف" style="width: 18px; height: 18px; cursor: pointer;">
+              <span style="font-size: 1.3rem;">📞</span>
+              <span style="flex: 1; font-weight: 600; color: #1565c0;">هاتف</span>
+            </label>
+            
+            <label style="display: flex; align-items: center; gap: 0.5rem; padding: 0.75rem; background: #dcf8e8; border: 2px solid #25D366; border-radius: 8px; cursor: pointer; transition: all 0.2s;">
+              <input type="radio" name="contactMethod" value="واتس آب" style="width: 18px; height: 18px; cursor: pointer;">
+              <span style="font-size: 1.3rem;">💬</span>
+              <span style="flex: 1; font-weight: 600; color: #128C7E;">واتس آب</span>
+            </label>
+            
+            <label style="display: flex; align-items: center; gap: 0.5rem; padding: 0.75rem; background: #fff3e0; border: 2px solid #ffb74d; border-radius: 8px; cursor: pointer; transition: all 0.2s;">
+              <input type="radio" name="contactMethod" value="بريد إلكتروني" style="width: 18px; height: 18px; cursor: pointer;">
+              <span style="font-size: 1.3rem;">✉️</span>
+              <span style="flex: 1; font-weight: 600; color: #e65100;">بريد إلكتروني</span>
+            </label>
+            
+            <label style="display: flex; align-items: center; gap: 0.5rem; padding: 0.75rem; background: #f3e5f5; border: 2px solid #ba68c8; border-radius: 8px; cursor: pointer; transition: all 0.2s;">
+              <input type="radio" name="contactMethod" value="اجتماع مباشر" style="width: 18px; height: 18px; cursor: pointer;">
+              <span style="font-size: 1.3rem;">👥</span>
+              <span style="flex: 1; font-weight: 600; color: #7b1fa2;">اجتماع مباشر</span>
+            </label>*/
+            
+          <select id="contactMethodInput" style="width: 100%; padding: 10px; border: 1px solid #dfe7f1; border-radius: 8px;">
+            <option value="هاتف">هاتف 📞</option>
+            <option value="واتساب">واتساب 💬</option>
+            <option value="بريد إلكتروني">بريد إلكتروني 📧</option>
+            <option value="اجتماع مباشر">اجتماع مباشر 🤝</option>
+          </div>
+        </div>
+        
+        <div style="margin-bottom: 1rem;">
+          <label style="display: block; margin-bottom: 0.5rem; font-weight: 600; color: var(--text);">ملخص المحادثة:</label>
+          <textarea id="contactSummary" placeholder="اكتب ملخص المحادثة..." style="width: 100%; min-height: 120px; padding: 12px; border: 1px solid #dfe7f1; border-radius: 10px; font-size: 1rem; resize: vertical; line-height: 1.6;"></textarea>
+        </div>
+      `, `
+        <button onclick="saveContactLog(${index})">💾 حفظ</button>
+        <button class="ghost" onclick="closeModal()">إلغاء</button>
+      `);
+    };
+
+    window.saveContactLog = function(index) {
+      const selectedMethod = document.querySelector('input[name="contactMethod"]:checked');
+      const summary = document.getElementById('contactSummary').value.trim();
+      
+      if (!selectedMethod) {
+        showModal('تنبيه', '<p style="text-align: center;">يرجى اختيار طريقة التواصل</p>');
+        return;
+      }
+      
+      if (!summary) {
+        showModal('تنبيه', '<p style="text-align: center;">يرجى كتابة ملخص المحادثة</p>');
+        return;
+      }
+      
+      if (!studentsData[index].contactHistory) {
+        studentsData[index].contactHistory = [];
+      }
+      
+      studentsData[index].contactHistory.push({
+        date: new Date().toISOString(),
+        method: selectedMethod.value,
+        summary: summary
+      });
+      
+      studentsData[index].parentContact = 'نعم';
+      
+      saveData();
+      closeModal();
+      showModal('تم التسجيل بنجاح! ✅', `
+        <div style="text-align: center; padding: 1rem;">
+          <div style="font-size: 3rem; margin-bottom: 1rem;">✅</div>
+          <p style="font-size: 1.1rem; color: #2e7d32; font-weight: 600;">تم تسجيل التواصل بنجاح</p>
+          <p style="color: var(--muted); margin-top: 0.5rem;">تم تحديث حالة التواصل إلى "نعم"</p>
+        </div>
+      `);
+      setTimeout(closeModal, 2000);
+    };
+
+    window.viewContactHistory = function(index) {
+      const student = studentsData[index];
+      const history = student.contactHistory || [];
+      
+      if (history.length === 0) {
+        showModal('سجل التواصل', `
+          <div style="text-align: center; padding: 2rem;">
+            <div style="font-size: 3rem; margin-bottom: 1rem; opacity: 0.5;">📋</div>
+            <p style="color: var(--muted);">لا توجد سجلات تواصل بعد</p>
+            <p style="color: var(--muted); font-size: 0.9rem; margin-top: 0.5rem;">الطالبة: ${student.name}</p>
+          </div>
+        `);
+        return;
+      }
+      
+      const methodIcons = {
+        'هاتف': '📞',
+        'واتس آب': '💬',
+        'بريد إلكتروني': '✉️',
+        'اجتماع مباشر': '👥'
+      };
+      
+      const historyHTML = history.map((contact, i) => {
+        const date = new Date(contact.date);
+        const dateStr = date.toLocaleDateString('ar-SA', { year: 'numeric', month: 'long', day: 'numeric' });
+        const timeStr = date.toLocaleTimeString('ar-SA', { hour: '2-digit', minute: '2-digit' });
+        const icon = methodIcons[contact.method] || '📝';
+        
+        return `
+          <div style="background: white; padding: 1rem; border-radius: 10px; border-right: 4px solid ${i === 0 ? '#66bb6a' : '#90caf9'}; margin-bottom: 0.75rem;">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.5rem;">
+              <div style="display: flex; align-items: center; gap: 0.5rem;">
+                <span style="font-size: 1.3rem;">${icon}</span>
+                <span style="font-weight: 600; color: #1565c0;">${contact.method}</span>
+              </div>
+              <span style="font-size: 0.85rem; color: var(--muted);">${dateStr}</span>
+            </div>
+            <div style="font-size: 0.85rem; color: var(--muted); margin-bottom: 0.5rem;">${timeStr}</div>
+            <p style="color: var(--text); line-height: 1.6; font-size: 0.95rem;">${contact.summary}</p>
+          </div>
+        `;
+      }).join('');
+      
+      showModal(`سجل التواصل - ${student.name}`, `
+        <div style="margin-bottom: 1rem;">
+          <div style="background: linear-gradient(135deg, #e8f5e9, #f1f8e9); padding: 1rem; border-radius: 10px; text-align: center; border: 2px solid #81c784;">
+            <p style="font-size: 0.9rem; color: var(--muted); margin-bottom: 0.25rem;">إجمالي التواصلات</p>
+            <p style="font-size: 1.5rem; font-weight: 700; color: #2e7d32;">${history.length}</p>
+          </div>
+        </div>
+        
+        <div style="max-height: 400px; overflow-y: auto; padding-right: 0.5rem;">
+          ${historyHTML}
+        </div>
+      `);
+    };
+
+    window.deleteStudent = function(index) {
+      const student = studentsData[index];
+      showModal('تأكيد الحذف', `
+        <p style="text-align: center;">هل تريدين حذف الطالبة:</p>
+        <p style="text-align: center; font-weight: 700; font-size: 1.1rem; margin-top: 0.5rem;">${student.name}</p>
+      `, `
+        <button class="danger" onclick="confirmDelete(${index})">🗑️ حذف</button>
+        <button class="ghost" onclick="closeModal()">إلغاء</button>
+      `);
+    };
+
+    window.confirmDelete = function(index) {
+      studentsData.splice(index, 1);
+      saveData();
+      closeModal();
+      showModal('تم الحذف', '<p style="text-align: center; color: #2e7d32;">✅ تم حذف الطالبة بنجاح</p>');
+      setTimeout(closeModal, 1500);
+    };
+
+    // إضافة طالبة
+    document.getElementById('addStudentBtn').addEventListener('click', function() {
+      showModal('إضافة طالبة جديدة', `
+        <div style="margin-bottom: 1rem;">
+          <label style="display: block; margin-bottom: 0.5rem; font-weight: 600;">اسم الطالبة:</label>
+          <input id="newStudentName" type="text" placeholder="مثال: سارة محمد" style="width: 100%; padding: 10px; border: 1px solid #dfe7f1; border-radius: 8px;">
+        </div>
+        <div style="margin-bottom: 1rem;">
+          <label style="display: block; margin-bottom: 0.5rem; font-weight: 600;">الفصل:</label>
+          <input id="newStudentClass" type="text" placeholder="مثال: ثالث 1" style="width: 100%; padding: 10px; border: 1px solid #dfe7f1; border-radius: 8px;">
+        </div>
+      `, `
+        <button onclick="saveNewStudent()">➕ إضافة</button>
+        <button class="ghost" onclick="closeModal()">إلغاء</button>
+      `);
+    });
+
+    window.saveNewStudent = function() {
+      const name = document.getElementById('newStudentName').value.trim();
+      const studentClass = document.getElementById('newStudentClass').value.trim();
+      
+      if (!name || !studentClass) {
+        showModal('تنبيه', '<p style="text-align: center;">يرجى إدخال جميع البيانات</p>');
+        return;
+      }
+
+      studentsData.push({
+        name: name,
+        class: studentClass,
+        exams: 0,
+        practical: 0,
+        homework: 0,
+        discussion: 0,
+        teamwork: '',
+        excellence: '',
+        strengths: '',
+        weaknesses: '',
+        improvementPlan: '',
+        studentStatus: '',
+        parentContact: 'لا',
+        attendance: 0
+      });
+      saveData();
+      closeModal();
+      showModal('تم الإضافة', '<p style="text-align: center; color: #2e7d32;">✅ تم إضافة الطالبة بنجاح</p>');
+      setTimeout(closeModal, 1500);
+    };
+
+    // بيانات تجريبية
+    document.getElementById('demoBtn').addEventListener('click', function() {
+      showModal('تحميل بيانات تجريبية', `
+        <p style="text-align: center; margin-bottom: 1rem;">هل تريدين تحميل بيانات تجريبية؟</p>
+        <p style="text-align: center; color: var(--danger); font-size: 0.9rem;">⚠️ سيتم استبدال البيانات الحالية</p>
+      `, `
+        <button onclick="loadDemoData()">✅ تحميل</button>
+        <button class="ghost" onclick="closeModal()">إلغاء</button>
+      `);
+    });
+
+    window.loadDemoData = function() {
+      studentsData = [
+        { name: 'سارة محمد علي', class: 'ثالث 1', exams: 18, practical: 28, homework: 29, discussion: 19, attendance: 95, excellence: 'تميز في حل المشكلات', strengths: 'الالتزام والانضباط', weaknesses: 'تحتاج لتحسين المشاركة', improvementPlan: 'تخصيص وقت إضافي للمراجعة', studentStatus: 'متفوقة', parentContact: 'نعم', teamwork: 'ممتاز' },
+        { name: 'ريم خالد ناصر', class: 'ثالث 1', exams: 14, practical: 22, homework: 24, discussion: 15, attendance: 88, excellence: '', strengths: 'المشاركة الفعالة', weaknesses: 'تحتاج لتقوية المهارات العملية', improvementPlan: 'جلسات دعم مكثفة', studentStatus: 'جيدة', parentContact: 'لا', teamwork: 'جيد' },
+        { name: 'جود عمر صالح', class: 'ثالث 2', exams: 17, practical: 26, homework: 27, discussion: 16, attendance: 92, excellence: 'تمتلك مهارة التقديم بوضوح', strengths: 'إتقان المهارات العملية', weaknesses: '', improvementPlan: 'الحفاظ على التميز', studentStatus: 'متفوقة', parentContact: 'نعم', teamwork: 'جيد جداً' },
+        { name: 'لين عادل فهد', class: 'ثالث 2', exams: 20, practical: 30, homework: 30, discussion: 20, attendance: 98, excellence: 'قيادة واضحة في المشاريع', strengths: 'سرعة استيعاب المفاهيم', weaknesses: '', improvementPlan: 'مشاريع تحدي إضافية', studentStatus: 'متفوقة', parentContact: 'نعم', teamwork: 'ممتاز' }
+      ];
+      saveData();
+      closeModal();
+      showModal('تم التحميل', '<p style="text-align: center; color: #2e7d32;">✅ تم تحميل بيانات تجريبية</p>');
+      setTimeout(closeModal, 1500);
+    };
+
+    // مسح الكل
+    document.getElementById('clearBtn').addEventListener('click', function() {
+      showModal('تأكيد المسح', `
+        <p style="text-align: center; margin-bottom: 1rem;">هل أنتِ متأكدة من مسح جميع البيانات؟</p>
+        <p style="text-align: center; color: var(--danger); font-size: 0.9rem;">⚠️ لا يمكن التراجع عن هذا الإجراء</p>
+      `, `
+        <button class="danger" onclick="confirmClearAll()">🗑️ مسح الكل</button>
+        <button class="ghost" onclick="closeModal()">إلغاء</button>
+      `);
+    });
+
+    window.confirmClearAll = function() {
+      studentsData = [];
+      saveData();
+      closeModal();
+      showModal('تم المسح', '<p style="text-align: center; color: #2e7d32;">✅ تم مسح جميع البيانات</p>');
+      setTimeout(closeModal, 1500);
+    };
+
+    // حفظ البيانات
+    document.getElementById('saveDataBtn').addEventListener('click', function() {
+      saveData();
+      showModal('تم الحفظ', '<p style="text-align: center; color: #2e7d32;">✅ تم حفظ جميع البيانات بنجاح</p>');
+      setTimeout(closeModal, 1500);
+    });
+
+    document.getElementById('saveAfterTableBtn').addEventListener('click', function() {
+      saveData();
+      showModal('تم الحفظ', '<p style="text-align: center; color: #2e7d32;">✅ تم حفظ جميع التعديلات بنجاح</p>');
+      setTimeout(closeModal, 1500);
+    });
+
+    // استيراد Excel (بيانات الطالبات) - مع تصحيح القراءة
+    document.getElementById('importExcel').addEventListener('click', function() {
+      document.getElementById('excelFileInput').click();
+    });
+
+    document.getElementById('excelFileInput').addEventListener('change', function(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+      
+      const reader = new FileReader();
+      reader.onload = function(event) {
+        try {
+          const data = new Uint8Array(event.target.result);
+          const workbook = XLSX.read(data, { type: 'array', cellText: false, cellDates: true });
+          const sheetName = workbook.SheetNames[0];
+          const worksheet = workbook.Sheets[sheetName];
+          
+          // قراءة البيانات مع تحويل جميع القيم إلى نصوص
+          const jsonData = XLSX.utils.sheet_to_json(worksheet, { 
+            defval: '',
+            raw: false // استخدم القيم المنسقة بدلاً من الخام
+          });
+          
+          console.log('📊 عدد الصفوف:', jsonData.length);
+          
+          if (jsonData.length === 0) {
+            showModal('خطأ', '<p style="text-align: center; color: var(--danger);">❌ الملف فارغ أو لا يحتوي على بيانات</p>');
+            return;
+          }
+          
+          console.log('🔍 الأعمدة المتوفرة:', Object.keys(jsonData[0]));
+          console.log('📄 أول صف:', jsonData[0]);
+          
+          const imported = [];
+          const errors = [];
+          
+          // دالة مساعدة للبحث عن قيمة العمود مع معالجة أفضل
+          const getColumnValue = (row, ...possibleNames) => {
+            for (const name of possibleNames) {
+              const value = row[name];
+              if (value !== undefined && value !== null && value !== '') {
+                const strValue = String(value).trim();
+                if (strValue && strValue !== 'undefined' && strValue !== 'null') {
+                  return strValue;
+                }
+              }
+            }
+            return '';
+          };
+          
+          jsonData.forEach((row, index) => {
+            const rowNumber = index + 2;
+            
+            // البحث عن الاسم بجميع الأشكال الممكنة
+            const studentName = getColumnValue(row, 
+              'الاسم', 'اسم', 'الأسم', 'name', 'Name', 'NAME',
+              'اسم الطالبة', 'الطالبة', 'Student', 'Student Name'
+            );
+            
+            // البحث عن الفصل بجميع الأشكال الممكنة
+            const studentClass = getColumnValue(row, 
+              'الفصل', 'فصل', 'class', 'Class', 'CLASS',
+              'الصف', 'صف', 'Grade', 'grade'
+            );
+            
+            console.log(`الصف ${rowNumber}: الاسم="${studentName}", الفصل="${studentClass}"`);
+            
+            if (!studentName || !studentClass) {
+              const missingFields = [];
+              if (!studentName) missingFields.push('الاسم');
+              if (!studentClass) missingFields.push('الفصل');
+              errors.push(`الصف ${rowNumber}: ${missingFields.join(' و ')} مفقود/مفقودة`);
+              return;
+            }
+            
+            const student = {
+              name: studentName,
+              class: studentClass,
+              exams: parseInt(getColumnValue(row, 'الاختبارات', 'exams', 'Exams', 'اختبارات', 'الاختبار', 'test', 'Test')) || 0,
+              practical: parseInt(getColumnValue(row, 'العملي', 'practical', 'Practical', 'عملي', 'التقييم العملي', 'العملية')) || 0,
+              homework: parseInt(getColumnValue(row, 'الواجبات', 'homework', 'Homework', 'واجبات', 'الواجب', 'assignments')) || 0,
+              discussion: parseInt(getColumnValue(row, 'المناقشات', 'discussion', 'Discussion', 'مناقشات', 'التفاعل الصفي', 'التفاعل', 'المناقشة')) || 0,
+              teamwork: getColumnValue(row, 'التعاون', 'teamwork', 'Teamwork', 'تعاون', 'العمل الجماعي', 'Collaboration'),
+              excellence: getColumnValue(row, 'نقاط التميز', 'excellence', 'Excellence', 'تميز', 'التميز', 'Excellence Points'),
+              strengths: getColumnValue(row, 'نقاط القوة', 'strengths', 'Strengths', 'قوة', 'القوة', 'Strong Points'),
+              weaknesses: getColumnValue(row, 'نقاط الضعف', 'weaknesses', 'Weaknesses', 'ضعف', 'الضعف', 'Weak Points'),
+              improvementPlan: getColumnValue(row, 'خطة رفع المستوى', 'improvementPlan', 'plan', 'Plan', 'خطة', 'الخطة العلاجية', 'الخطة', 'Improvement Plan'),
+              studentStatus: getColumnValue(row, 'حالة الطالبة', 'studentStatus', 'status', 'Status', 'حالة', 'الحالة', 'Student Status'),
+              parentContact: getColumnValue(row, 'تواصل ولي الأمر', 'parentContact', 'contact', 'Contact', 'تواصل', 'التواصل', 'Parent Contact') || 'لا',
+              attendance: parseInt(getColumnValue(row, 'الحضور', 'attendance', 'Attendance', 'حضور', 'الحضور', 'Present Days')) || 0
+            };
+            
+            imported.push(student);
+          });
+          
+          console.log('✅ عدد الطالبات المستوردة:', imported.length);
+          console.log('⚠️ عدد الأخطاء:', errors.length);
+          
+          if (imported.length === 0) {
+            let errorMessage = '<div style="text-align: center;">';
+            errorMessage += '<p style="color: var(--danger); font-size: 1.2rem; margin-bottom: 1.5rem;"><strong> لم يتم العثور على بيانات صالحة</strong></p>';
+            
+            errorMessage += '<div style="background: #fff3e0; padding: 1.25rem; border-radius: 10px; margin-bottom: 1.25rem; text-align: right;">';
+            errorMessage += '<p style="font-weight: 700; margin-bottom: 0.75rem; color: #e65100;">📋 الأعمدة المطلوبة:</p>';
+            errorMessage += '<ul style="list-style: none; padding: 0; line-height: 2;">';
+            errorMessage += '<li>✓ عمود "الاسم" أو "name"</li>';
+            errorMessage += '<li>✓ عمود "الفصل" أو "class"</li>';
+            errorMessage += '</ul>';
+            errorMessage += '</div>';
+            
+            if (jsonData.length > 0) {
+              errorMessage += '<div style="background: #e3f2fd; padding: 1.25rem; border-radius: 10px; margin-bottom: 1.25rem; text-align: right;">';
+              errorMessage += '<p style="font-weight: 700; margin-bottom: 0.75rem; color: #1976d2;">🔍 الأعمدة في ملفك:</p>';
+              errorMessage += '<div style="background: white; padding: 0.75rem; border-radius: 6px; font-size: 0.9rem; direction: ltr; text-align: left; font-family: monospace; max-height: 150px; overflow-y: auto;">';
+              errorMessage += Object.keys(jsonData[0]).map(k => `"${k}"`).join(', ');
+              errorMessage += '</div>';
+              errorMessage += '</div>';
+            }
+            
+            if (errors.length > 0) {
+              errorMessage += '<div style="background: #ffebee; padding: 1.25rem; border-radius: 10px; text-align: right;">';
+              errorMessage += '<p style="font-weight: 700; margin-bottom: 0.75rem; color: #c62828;">⚠️ الأخطاء:</p>';
+              errorMessage += '<div style="max-height: 150px; overflow-y: auto; font-size: 0.9rem; line-height: 1.8;">';
+              errorMessage += errors.map(e => `• ${e}`).join('<br>');
+              errorMessage += '</div></div>';
+            }
+            
+            errorMessage += '</div>';
+            
+            showModal('فشل استيراد الملف', errorMessage);
+            return;
+          }
+          
+          studentsData = imported;
+          saveData();
+          
+          let successMessage = `
+            <div style="text-align: center; padding: 1.5rem;">
+              <div style="font-size: 4rem; margin-bottom: 1.5rem;">🎉</div>
+              <p style="font-size: 1.4rem; color: #2e7d32; font-weight: 700; margin-bottom: 0.75rem;">تم الاستيراد بنجاح!</p>
+              <div style="background: #e8f5e9; padding: 1rem; border-radius: 10px; margin-top: 1rem;">
+                <p style="font-size: 1.2rem; color: #2e7d32; font-weight: 600;">✅ استيراد ${imported.length} طالبة</p>
+              </div>
+          `;
+          
+          if (errors.length > 0) {
+            successMessage += `
+              <div style="background: #fff3e0; padding: 1rem; border-radius: 10px; margin-top: 1rem;">
+                <p style="font-size: 0.95rem; color: #e65100;">⚠️ تم تجاهل ${errors.length} صف (بيانات ناقصة)</p>
+              </div>
+            `;
+          }
+          
+          successMessage += '</div>';
+          
+          showModal('نجح الاستيراد! 🎉', successMessage);
+          setTimeout(closeModal, 3500);
+          
+        } catch (error) {
+          console.error('❌ خطأ:', error);
+          showModal('خطأ في القرراءة', `
+            <div style="text-align: center; padding: 1rem;">
+              <p style="color: var(--danger); font-size: 1.1rem; margin-bottom: 1rem;">❌ حدث خطأ في قراءة الملف</p>
+              <div style="background: #ffebee; padding: 1rem; border-radius: 10px; text-align: right;">
+                <p style="font-size: 0.9rem; line-height: 1.6; margin-bottom: 0.5rem;"><strong>تفاصيل الخطأ:</strong></p>
+                <p style="font-size: 0.85rem; font-family: monospace; background: white; padding: 0.5rem; border-radius: 4px;">${error.message}</p>
+                <p style="font-size: 0.85rem; margin-top: 0.75rem; color: #666;">تأكدي من أن الملف بصيغة Excel صحيحة (.xlsx)</p>
+              </div>
+            </div>
+          `);
+        }
+      };
+      reader.readAsArrayBuffer(file);
+      e.target.value = '';
+    });
+    /* =========================================
+   النظام الكامل مع Data SDK
+   ========================================= */
+
+// إحضار العناصر الرئيسية
+const panelHome = document.getElementById("panel-home");
+const panelTeacher = document.getElementById("panel-teacher");
+const panelStudent = document.getElementById("panel-student");
+
+const btnGoTeacher = document.getElementById("btn-go-teacher");
+const btnGoStudent = document.getElementById("btn-go-student");
+const btnBackHome = document.getElementById("btn-back-home");
+const btnBackStudent = document.getElementById("btn-back-student");
+/* =========================================
+   Data SDK Implementation
+   ========================================= */
+
+let students = [];
+const tableBody = document.getElementById("students-body");
+
+const btnAddStudent = document.getElementById("btn-add-student");
+const btnClearAll = document.getElementById("btn-clear-all");
+const btnLoadDemo = document.getElementById("btn-load-demo");
+const overlay = document.getElementById("popup-overlay");
+
+// Data SDK Handler
+const dataHandler = {
+    onDataChanged(data) {
+        students = data.map(record => ({
+            __backendId: record.__backendId,
+            id: record.id,
+            name: record.name,
+            class: record.class,
+            exam: record.exam,
+            activity: record.activity,
+            homework: record.homework,
+            discussion: record.discussion,
+            coop: record.coop,
+            strength: record.strength ? record.strength.split('|||') : [],
+            excellence: record.excellence ? record.excellence.split('|||') : [],
+            weakness: record.weakness ? record.weakness.split('|||') : [],
+            total: record.total,
+            plan: record.plan,
+            status: record.status,
+            attendance: record.attendance,
+            parent: record.parent,
+            familyCount: record.familyCount
+        }));
+        
+        renderTable();
+    }
+};
+
+// Initialize Data SDK
+async function initDataSdk() {
+    if (window.dataSdk) {
+        const result = await window.dataSdk.init(dataHandler);
+        if (!result.isOk) {
+            console.error("Failed to initialize Data SDK");
+        }
+    }
+}
+
+// تحويل الطالبة إلى صيغة DataObject
+function studentToDataObject(student) {
+    return {
+        id: student.id,
+        name: student.name,
+        class: student.class,
+        exam: student.exam,
+        activity: student.activity,
+        homework: student.homework,
+        discussion: student.discussion,
+        coop: student.coop || "",
+        strength: student.strength.join('|||'),
+        excellence: student.excellence.join('|||'),
+        weakness: student.weakness.join('|||'),
+        total: student.total,
+        plan: student.plan || "",
+        status: student.status || "",
+        attendance: student.attendance,
+        parent: student.parent || "",
+        familyCount: student.familyCount || 0
+    };
+}
+
+// إظهار رسالة Toast
+function showToast(message) {
+    const toast = document.createElement('div');
+    toast.className = 'toast-message';
+    toast.textContent = message;
+    document.body.appendChild(toast);
+    
+    setTimeout(() => {
+        toast.remove();
+    }, 3000);
+}
+    // استيراد خطط Excel
+    document.getElementById('importPlansExcel').addEventListener('click', function() {
+      document.getElementById('plansExcelFileInput').click();
+    });
+
+    document.getElementById('plansExcelFileInput').addEventListener('change', function(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+      
+      const reader = new FileReader();
+      reader.onload = function(event) {
+        try {
+          const data = new Uint8Array(event.target.result);
+          const workbook = XLSX.read(data, { type: 'array' });
+          const sheetName = workbook.SheetNames[0];
+          const worksheet = workbook.Sheets[sheetName];
+          const jsonData = XLSX.utils.sheet_to_json(worksheet);
+          
+          if (jsonData.length === 0) {
+            showModal('خطأ', '<p style="text-align: center; color: var(--danger);">ملف Excel فارغ أو بصيغة غير صحيحة</p>');
+            return;
+          }
+          
+          let updatedCount = 0;
+          jsonData.forEach(row => {
+            const studentName = row['الاسم'] || row['name'] || '';
+            const improvementPlan = row['خطة رفع المستوى'] || row['الخطة العلاجية'] || row['improvementPlan'] || row['plan'] || '';
+            
+            if (studentName && improvementPlan) {
+              const studentIndex = studentsData.findIndex(s => s.name === studentName);
+              if (studentIndex !== -1) {
+                studentsData[studentIndex].improvementPlan = improvementPlan;
+                updatedCount++;
+              }
+            }
+          });
+          
+          if (updatedCount === 0) {
+            showModal('تنبيه', '<p style="text-align: center;">لم يتم العثور على أسماء مطابقة.<br>تأكدي من أن أسماء الطالبات في ملف الخطط مطابقة للأسماء في النظام</p>');
+            return;
+          }
+          
+          saveData();
+          showModal('تم تحديث الخطط بنجاح! 🎉', `
+            <div style="text-align: center; padding: 1rem;">
+              <div style="font-size: 3rem; margin-bottom: 1rem;">✅</div>
+              <p style="font-size: 1.1rem; color: #2e7d32; font-weight: 600;">تم تحديث الخطط العلاجية لـ ${updatedCount} طالبة!</p>
+            </div>
+          `);
+          setTimeout(closeModal, 2000);
+          
+        } catch (error) {
+          showModal('خطأ', '<p style="text-align: center; color: var(--danger);">حدث خطأ في قراءة الملف. تأكدي من صيغة الملف</p>');
+        }
+      };
+      reader.readAsArrayBuffer(file);
+      e.target.value = '';
+    });
+
+    document.getElementById('importCSV').addEventListener('click', function() {
+      showModal('استيراد CSV', '<p style="text-align: center;">وظيفة استيراد CSV قيد التطوير</p>');
+    });
+
+    document.getElementById('exportExcel').addEventListener('click', function() {
+      showModal('تصدير Excel', '<p style="text-align: center;">وظيفة تصدير Excel قيد التطوير</p>');
+    });
+
+    document.getElementById('clearFilter').addEventListener('click', function() {
+      renderTable();
+      showModal('تم إلغاء الفلتر', '<p style="text-align: center;">تم عرض جميع الطالبات</p>');
+      setTimeout(closeModal, 1500);
+    });
+
+    document.getElementById('printSummary').addEventListener('click', function() {
+      showModal('طباعة مختصرة', '<p style="text-align: center;">وظيفة الطباعة قيد التطوير</p>');
+    });
+
+    // دالة التواصل مع المعلمة عبر واتس اب
+    window.contactTeacherWhatsApp = function() {
+      const phoneNumber = "966XXXXXXXXX";
+      const studentName = document.getElementById('sName').textContent;
+      const message = `السلام عليكم معلمتي الفاضلة 🌸\n\nأنا الطالبة: ${studentName}\nأرغب في التواصل معك بخصوص مادة التقنية الرقمية.\n\nشكراً لك 💚`;
+      const whatsappURL = `https://wa.me/${phoneNumber}?text=${encodeURIComponent(message)}`;
+      window.open(whatsappURL, '_blank', 'noopener,noreferrer');
+    };
+
+    // دالة إرسال الاستبيان - الطالبة
+    document.getElementById('submitSurvey').addEventListener('click', function() {
+      const trait = document.getElementById('studentTrait').value;
+      const skill = document.getElementById('studentSkill').value.trim();
+      const strategy = document.getElementById('learningStrategy').value.trim();
+      const hasAdditional = document.getElementById('hasAdditionalMethod').value;
+      const additionalMethod = document.getElementById('additionalMethod').value.trim();
+      const informParent = document.getElementById('informParent').value;
+      const satisfaction = document.getElementById('satisfactionLevel').value;
+      
+      if (!trait || !skill || !hasAdditional || !informParent || !satisfaction) {
+        showModal('تنبيه', '<p style="text-align: center;">يرجى إكمال جميع الحقول المطلوبة</p>');
+        return;
+      }
+      
+      if (hasAdditional === 'نعم' && !additionalMethod) {
+        showModal('تنبيه', '<p style="text-align: center;">يرجى كتابة الطريقة الإضافية</p>');
+        return;
+      }
+      
+      showModal('تم الإرسال بنجاح! 🎉', `
+        <div style="text-align: center; padding: 1rem;">
+          <div style="font-size: 3rem; margin-bottom: 1rem;">✅</div>
+          <p style="font-size: 1.1rem; color: #2e7d32; font-weight: 600; margin-bottom: 1rem;">شكراً لمشاركتك!</p>
+          <p style="color: var(--muted); line-height: 1.6;">تم إرسال الاستبيان بنجاح.</p>
+        </div>
+      `);
+      
+      // إعادة تعيين النموذج
+      document.getElementById('studentTrait').value = '';
+      document.getElementById('studentSkill').value = '';
+      document.getElementById('learningStrategy').value = '';
+      document.getElementById('hasAdditionalMethod').value = '';
+      document.getElementById('additionalMethod').value = '';
+      document.getElementById('informParent').value = '';
+      document.getElementById('satisfactionLevel').value = '';
+      document.getElementById('additionalMethodContainer').style.display = 'none';
+    });
+
+    // دالة إرسال الاستبيان - ولي الأمر
+    document.getElementById('submitParentSurvey').addEventListener('click', function() {
+      const strategy = document.getElementById('parentLearningStrategy').value.trim();
+      const hasAdditional = document.getElementById('parentHasAdditionalMethod').value;
+      const additionalMethod = document.getElementById('parentAdditionalMethod').value.trim();
+      const informParent = document.getElementById('parentInformParent').value;
+      const satisfaction = document.getElementById('parentSatisfactionLevel').value;
+      
+      if (!hasAdditional || !informParent || !satisfaction) {
+        showModal('تنبيه', '<p style="text-align: center;">يرجى إكمال جميع الحقول المطلوبة</p>');
+        return;
+      }
+      
+      if (hasAdditional === 'نعم' && !additionalMethod) {
+        showModal('تنبيه', '<p style="text-align: center;">يرجى كتابة الطريقة الإضافية</p>');
+        return;
+      }
+      
+      showModal('تم الإرسال بنجاح! 🎉', `
+        <div style="text-align: center; padding: 1rem;">
+          <div style="font-size: 3rem; margin-bottom: 1rem;">✅</div>
+          <p style="font-size: 1.1rem; color: #2e7d32; font-weight: 600; margin-bottom: 1rem;">شكراً لمشاركتكم!</p>
+          <p style="color: var(--muted); line-height: 1.6;">تم إرسال الاستبيان بنجاح.</p>
+        </div>
+      `);
+      
+      // إعادة تعيين النموذج
+      document.getElementById('parentLearningStrategy').value = '';
+      document.getElementById('parentHasAdditionalMethod').value = '';
+      document.getElementById('parentAdditionalMethod').value = '';
+      document.getElementById('parentInformParent').value = '';
+      document.getElementById('parentSatisfactionLevel').value = '';
+      document.getElementById('parentAdditionalMethodContainer').style.display = 'none';
+    });
+
+    // دالة عرض تقرير الطالبة
+    function displayStudentReport(student) {
+      const total = (student.exams || 0) + (student.practical || 0) + (student.homework || 0) + (student.discussion || 0);
+      const percentage = total;
+      
+      document.getElementById('sName').textContent = student.name;
+      document.getElementById('sClass').textContent = student.class;
+      document.getElementById('sTotal').textContent = total;
+      document.getElementById('sProgress').style.width = percentage + '%';
+      
+      // عرض تقييم المعلمة
+      document.getElementById('sExcellence').textContent = student.excellence || 'لم يتم التقييم بعد';
+      document.getElementById('sStrengths').textContent = student.strengths || 'لم يتم التقييم بعد';
+      document.getElementById('sWeaknesses').textContent = student.weaknesses || 'لم يتم التقييم بعد';
+      document.getElementById('sImprovementPlan').textContent = student.improvementPlan || 'لم يتم وضع خطة بعد';
+      
+      // عرض التفاصيل
+      const detailsHTML = `
+        <div style="display: grid; gap: 0.75rem;">
+          <div style="display: flex; justify-content: space-between; padding: 0.75rem; background: white; border-radius: 8px; border-right: 4px solid #7cc4ad;">
+            <span>الاختبارات</span>
+            <strong>${student.exams || 0} / 20</strong>
+          </div>
+          <div style="display: flex; justify-content: space-between; padding: 0.75rem; background: white; border-radius: 8px; border-right: 4px solid #9cc6e0;">
+            <span>العملي</span>
+            <strong>${student.practical || 0} / 30</strong>
+          </div>
+          <div style="display: flex; justify-content: space-between; padding: 0.75rem; background: white; border-radius: 8px; border-right: 4px solid #b7c3d0;">
+            <span>الواجبات</span>
+            <strong>${student.homework || 0} / 30</strong>
+          </div>
+          <div style="display: flex; justify-content: space-between; padding: 0.75rem; background: white; border-radius: 8px; border-right: 4px solid #7cc4ad;">
+            <span>المناقشات</span>
+            <strong>${student.discussion || 0} / 20</strong>
+          </div>
+          <div style="display: flex; justify-content: space-between; padding: 0.75rem; background: white; border-radius: 8px; border-right: 4px solid #64b5f6;">
+            <span>التعاون مع المجموعة</span>
+            <strong>${student.teamwork || 'لم يتم التقييم'}</strong>
+          </div>
+          <div style="display: flex; justify-content: space-between; padding: 0.75rem; background: white; border-radius: 8px; border-right: 4px solid #ba68c8;">
+            <span>حالة الطالبة</span>
+            <strong>${student.studentStatus || 'لم يتم التحديد'}</strong>
+          </div>
+          <div style="display: flex; justify-content: space-between; padding: 0.75rem; background: white; border-radius: 8px; border-right: 4px solid #ffd89b;">
+            <span>عدد أيام الحضور</span>
+            <strong>${student.attendance || 0} يوم</strong>
+          </div>
+        </div>
+      `;
+      document.getElementById('sDetails').innerHTML = detailsHTML;
+      
+      // رسم المخطط البياني
+      const ctx = document.getElementById('studentChart').getContext('2d');
+      
+      const examsPercent = ((student.exams || 0) / 20) * 100;
+      const practicalPercent = ((student.practical || 0) / 30) * 100;
+      const homeworkPercent = ((student.homework || 0) / 30) * 100;
+      const discussionPercent = ((student.discussion || 0) / 20) * 100;
+      
+      const needsSupport = examsPercent < 75 || practicalPercent < 75 || homeworkPercent < 75 || discussionPercent < 75;
+      document.getElementById('needsSupportWarning').style.display = needsSupport ? 'block' : 'none';
+      
+      if (window.studentChartInstance) {
+        window.studentChartInstance.destroy();
+      }
+      
+      window.studentChartInstance = new Chart(ctx, {
+        type: 'bar',
+        data: {
+          labels: ['الاختبارات', 'التقييم العملي', 'الواجبات', 'التفاعل الصفي'],
+          datasets: [{
+            label: 'النسبة المئوية (%)',
+            data: [examsPercent, practicalPercent, homeworkPercent, discussionPercent],
+            backgroundColor: [
+              examsPercent >= 75 ? '#66bb6a' : '#ef5350',
+              practicalPercent >= 75 ? '#42a5f5' : '#ef5350',
+              homeworkPercent >= 75 ? '#ab47bc' : '#ef5350',
+              discussionPercent >= 75 ? '#ffa726' : '#ef5350'
+            ],
+            borderColor: [
+              examsPercent >= 75 ? '#4caf50' : '#f44336',
+              practicalPercent >= 75 ? '#2196f3' : '#f44336',
+              homeworkPercent >= 75 ? '#9c27b0' : '#f44336',
+              discussionPercent >= 75 ? '#ff9800' : '#f44336'
+            ],
+            borderWidth: 2,
+            borderRadius: 8
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: true,
+          plugins: {
+            legend: {
+              display: true,
+              position: 'top',
+              labels: {
+                font: { family: 'Tajawal', size: 13 },
+                padding: 15,
+                usePointStyle: true
+              }
+            }
+          },
+          scales: {
+            y: {
+              beginAtZero: true,
+              max: 100,
+              ticks: {
+                font: { family: 'Tajawal', size: 12 },
+                callback: function(value) { return value + '%'; }
+              }
+            },
+            x: {
+              ticks: { font: { family: 'Tajawal', size: 12 } }
+            }
+          }
+        }
+      });
+      
+      let tip = 'استمري في بذل الجهد وستحققين نوائج رائعة! 🌟';
+      if (total >= 90) {
+        tip = 'أداء ممتاز! استمري في التميز والحفاظ على هذا المستوى الرائع! 🏆';
+      } else if (total >= 75) {
+        tip = 'أداء جيد جداً! ركزي على الجوانب التي تحتاج تحسين لتصلي للتميز ';
+      } else if (total >= 60) {
+        tip = 'أداء جيد! يمكنك تحسين مستواك بمزيد من المراجعة والممارسة 📚';
+      } else {
+        tip = 'لا تستسلمي! اطلبي مساعدة المعلمة وخصصي وقتاً أكبر للدراسة 💡';
+      }
+      document.getElementById('sTip').textContent = tip;
+    }
+
+    // دالة عرض تقرير ولي الأمر
+    function displayParentReport(student) {
+      const total = (student.exams || 0) + (student.practical || 0) + (student.homework || 0) + (student.discussion || 0);
+      
+      document.getElementById('pName').textContent = student.name;
+      document.getElementById('pClass').textContent = student.class;
+      
+      let tip = 'نشجعكم على متابعة ابنتكم ودعمها في مسيرتها التعليمية! 🌟';
+      if (total >= 90) {
+        tip = 'ابنتكم متفوقة! استمروا في تشجيعها والاحتفاء بإنجازاتها 🏆';
+      } else if (total >= 75) {
+        tip = 'أداء ممتاز! ننصح بالتواصل المستمر مع المعلمة لمتابعة التطور 💪';
+      } else if (total >= 60) {
+        tip = 'ابنتكم بحاجة لمزيد من الدعم والمتابعة المنزلية. ننصح بتخصيص وقت يومي للمراجعة 📚';
+      } else {
+        tip = 'ننصح بالتواصل الفوري مع المعلمة ووضع خطة دعم مكثفة مع متابعة يومية 🆘';
+      }
+      
+      const summaryHTML = `
+        <div style="display: grid; gap: 1rem;">
+          <div style="display: flex; justify-content: space-between; align-items: center; padding: 1rem; background: white; border-radius: 10px; box-shadow: 0 2px 8px rgba(0,0,0,0.05);">
+            <div>
+              <p style="color: var(--muted); font-size: 0.9rem; margin-bottom: 0.25rem;">المجموع الكلي</p>
+              <p style="font-size: 1.75rem; font-weight: 700; color: var(--brand);">${total} / 100</p>
+            </div>
+            <div style="font-size: 2.5rem;">📊</div>
+          </div>
+          
+          <div style="background: white; padding: 1rem; border-radius: 10px; box-shadow: 0 2px 8px rgba(0,0,0,0.05);">
+            <p style="color: var(--muted); font-size: 0.9rem; margin-bottom: 1rem;">توزيع الدرجات</p>
+            <div style="display: grid; gap: 0.5rem;">
+              <div style="display: flex; justify-content: space-between; padding: 0.5rem; background: #f8fafc; border-radius: 6px;">
+                <span>الاختبارات (20)</span>
+                <strong style="color: var(--brand);">${student.exams || 0}</strong>
+              </div>
+              <div style="display: flex; justify-content: space-between; padding: 0.5rem; background: #f8fafc; border-radius: 6px;">
+                <span>العملي (30)</span>
+                <strong style="color: var(--brand);">${student.practical || 0}</strong>
+              </div>
+              <div style="display: flex; justify-content: space-between; padding: 0.5rem; background: #f8fafc; border-radius: 6px;">
+                <span>الواجبات (30)</span>
+                <strong style="color: var(--brand);">${student.homework || 0}</strong>
+              </div>
+              <div style="display: flex; justify-content: space-between; padding: 0.5rem; background: #f8fafc; border-radius: 6px;">
+                <span>المناقشات (20)</span>
+                <strong style="color: var(--brand);">${student.discussion || 0}</strong>
+              </div>
+              <div style="display: flex; justify-content: space-between; padding: 0.5rem; background: #e3f2fd; border-radius: 6px;">
+                <span>التعاون مع المجموعة</span>
+                <strong style="color: #1976d2;">${student.teamwork || 'لم يتم التقييم'}</strong>
+              </div>
+              <div style="display: flex; justify-content: space-between; padding: 0.5rem; background: #f3e5f5; border-radius: 6px;">
+                <span>حالة الطالبة</span>
+                <strong style="color: #7b1fa2;">${student.studentStatus || 'لم يتم التحديد'}</strong>
+              </div>
+            </div>
+          </div>
+          
+          <div style="background: white; padding: 1rem; border-radius: 10px; box-shadow: 0 2px 8px rgba(0,0,0,0.05);">
+            <div style="display: flex; justify-content: space-between; align-items: center;">
+              <div>
+                <p style="color: var(--muted); font-size: 0.9rem; margin-bottom: 0.25rem;">عدد أيام الحضور</p>
+                <p style="font-size: 1.5rem; font-weight: 700; color: #2e7d32;">${student.attendance || 0} يوم</p>
+              </div>
+              <div style="font-size: 2rem;">✅</div>
+            </div>
+          </div>
+          
+          <div style="background: ${student.parentContact === 'نعم' ? '#e8f5e9' : '#fff3e0'}; padding: 1rem; border-radius: 10px; border: 2px solid ${student.parentContact === 'نعم' ? '#81c784' : '#ffb74d'};">
+            <div style="display: flex; justify-content: space-between; align-items: center;">
+              <div>
+                <p style="color: var(--muted); font-size: 0.9rem; margin-bottom: 0.25rem;">حالة التواصل مع المعلمة</p>
+                <p style="font-size: 1.25rem; font-weight: 700; color: ${student.parentContact === 'نعم' ? '#2e7d32' : '#f57c00'};">${student.parentContact === 'نعم' ? 'تم التواصل ✓' : 'لم يتم التواصل بعد'}</p>
+              </div>
+              <div style="font-size: 2rem;">${student.parentContact === 'نعم' ? '💚' : '📞'}</div>
+            </div>
+          </div>
+          
+          <div style="background: linear-gradient(135deg, #f3e5f5, #fce4ec); padding: 1rem; border-radius: 10px; border: 2px solid #ce93d8;">
+            <h5 style="color: #8e24aa; margin-bottom: 0.75rem; font-size: 1rem;">📝 تقييم المعلمة</h5>
+            
+            <div style="background: white; padding: 0.75rem; border-radius: 8px; margin-bottom: 0.5rem; border-right: 4px solid #66bb6a;">
+              <p style="font-weight: 600; color: #2e7d32; font-size: 0.85rem; margin-bottom: 0.25rem;">✨ نقاط التميز</p>
+              <p style="color: var(--text); font-size: 0.9rem; line-height: 1.5;">${student.excellence || 'لم يتم التقييم بعد'}</p>
+            </div>
+            
+            <div style="background: white; padding: 0.75rem; border-radius: 8px; margin-bottom: 0.5rem; border-right: 4px solid #42a5f5;">
+              <p style="font-weight: 600; color: #1565c0; font-size: 0.85rem; margin-bottom: 0.25rem;">💪 نقاط القوة</p>
+              <p style="color: var(--text); font-size: 0.9rem; line-height: 1.5;">${student.strengths || 'لم يتم التقييم بعد'}</p>
+            </div>
+            
+            <div style="background: white; padding: 0.75rem; border-radius: 8px; margin-bottom: 0.5rem; border-right: 4px solid #ff7043;">
+              <p style="font-weight: 600; color: #d84315; font-size: 0.85rem; margin-bottom: 0.25rem;">📋 نقاط الضعف</p>
+              <p style="color: var(--text); font-size: 0.9rem; line-height: 1.5;">${student.weaknesses || 'لم يتم التقييم بعد'}</p>
+            </div>
+            
+            <div style="background: white; padding: 0.75rem; border-radius: 8px; border-right: 4px solid #9c27b0;">
+              <p style="font-weight: 600; color: #6a1b9a; font-size: 0.85rem; margin-bottom: 0.25rem;">🎯 الخطة العلاجية</p>
+              <p style="color: var(--text); font-size: 0.9rem; line-height: 1.5;">${student.improvementPlan || 'لم يتم وضع خطة بعد'}</p>
+            </div>
+          </div>
+          
+          <div style="background: #fef5e7; padding: 1rem; border-radius: 10px; border: 2px solid #ffd89b;">
+            <div style="display: flex; align-items: center; gap: 0.75rem;">
+              <div style="font-size: 1.5rem;">💡</div>
+              <div>
+                <p style="font-weight: 600; color: #d68910; font-size: 0.9rem; margin-bottom: 0.25rem;">نصيحة لولي الأمر</p>
+                <p style="color: var(--text); font-size: 0.9rem; line-height: 1.5;">${tip}</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+      document.getElementById('pSummary').innerHTML = summaryHTML;
+    }
+
+    // تحميل الجدول عند الدخول
+    renderTable();
+  </script>
+ <script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'9a62b2b4a6f29355',t:'MTc2NDQyNTUyNi4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>
